@@ -11,6 +11,7 @@ if (PHP_SAPI !== 'cli') {
 
 $db = tp_db();
 $now = gmdate('c');
+tp_runtime_set($db, 'last_cron_utc', $now);
 $db->exec("DELETE FROM push_reminders WHERE expires_utc < '" . SQLite3::escapeString($now) . "'");
 
 $q = $db->prepare('SELECT r.id, r.device_id, r.reminder_key, r.persistence, r.sent_count, r.expires_utc, s.endpoint
@@ -35,10 +36,13 @@ function tp_repeat_delay(string $persistence, int $sentCount): ?int {
 
 while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
     try {
-        $result = tp_send_empty_push((string)$row['endpoint']);
+        $topic = 'tp-' . substr(hash('sha256', (string)$row['reminder_key']), 0, 24);
+        $result = tp_send_empty_push((string)$row['endpoint'], 86400, $topic);
     } catch (Throwable $e) {
-        $result = ['ok'=>false,'status'=>0,'gone'=>false,'error'=>$e->getMessage()];
+        $result = ['ok'=>false,'status'=>0,'gone'=>false,'error'=>$e->getMessage(),'body'=>''];
     }
+
+    tp_record_push_result($db, (string)$row['device_id'], $result);
 
     if (!empty($result['ok'])) {
         $sent++;
@@ -54,10 +58,6 @@ while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
         $u->bindValue(':u', $now, SQLITE3_TEXT);
         $u->bindValue(':id', (int)$row['id'], SQLITE3_INTEGER);
         $u->execute();
-        $s = $db->prepare('UPDATE push_subscriptions SET last_success_utc=:u, failure_count=0 WHERE device_id=:d');
-        $s->bindValue(':u', $now, SQLITE3_TEXT);
-        $s->bindValue(':d', $row['device_id'], SQLITE3_TEXT);
-        $s->execute();
     } elseif (!empty($result['gone'])) {
         $removed++;
         $d = $db->prepare('DELETE FROM push_subscriptions WHERE device_id=:d');
@@ -65,10 +65,6 @@ while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
         $d->execute();
     } else {
         $failed++;
-        $s = $db->prepare('UPDATE push_subscriptions SET failure_count=failure_count+1, updated_utc=:u WHERE device_id=:d');
-        $s->bindValue(':u', $now, SQLITE3_TEXT);
-        $s->bindValue(':d', $row['device_id'], SQLITE3_TEXT);
-        $s->execute();
         $u = $db->prepare('UPDATE push_reminders SET next_send_utc=:next, updated_utc=:u WHERE id=:id');
         $u->bindValue(':next', gmdate('c', time() + 10 * 60), SQLITE3_TEXT);
         $u->bindValue(':u', $now, SQLITE3_TEXT);
@@ -77,4 +73,6 @@ while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
     }
 }
 
-echo sprintf("TapPill push cron %s | sent=%d failed=%d removed=%d\n", $now, $sent, $failed, $removed);
+$summary = sprintf('TapPill push cron %s | sent=%d failed=%d removed=%d', $now, $sent, $failed, $removed);
+tp_runtime_set($db, 'last_cron_summary', $summary);
+echo $summary . "\n";

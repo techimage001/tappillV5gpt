@@ -1,31 +1,17 @@
-# Everything on this site is open to every crawler.
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /app.html
+Disallow: /config.php
+Disallow: /leads.php
+Disallow: /subscribe.php
+Disallow: /verify.php
+Disallow: /push-api.php
+Disallow: /cron-send-reminders.php
+Disallow: /indexnow.php
+Disallow: /_private/
+Disallow: /SECRETS-TEMPLATE.php
+Disallow: /README.md
+Disallow: /DEPLOY-START-HERE.md
+Disallow: /SEARCH-ENGINE-SETUP.md
+Disallow: /RELIABLE-REMINDERS-SETUP.md
 
-# Named explicitly so nothing here is ever mistaken for a block.
-User-agent: Googlebot
-Allow: /
-User-agent: Bingbot
-Allow: /
-User-agent: Slurp
-Allow: /
-User-agent: DuckDuckBot
-Allow: /
-User-agent: YandexBot
-Allow: /
-User-agent: Baiduspider
-Allow: /
-User-agent: Yeti
-Allow: /
-User-agent: SeznamBot
-Allow: /
-User-agent: Applebot
-Allow: /
-User-agent: facebookexternalhit
-Allow: /
-User-agent: Twitterbot
-Allow: /
-
-Sitemap: https://learnpianokeys.com/sitemap.xml
+Sitemap: https://tappill.com/sitemap.xml

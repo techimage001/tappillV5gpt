@@ -82,11 +82,25 @@ function tp_db(): SQLite3 {
         device_id TEXT PRIMARY KEY,
         token_hash TEXT NOT NULL,
         endpoint TEXT NOT NULL,
+        p256dh TEXT,
+        auth_key TEXT,
         user_agent TEXT,
         created_utc TEXT NOT NULL,
         updated_utc TEXT NOT NULL,
+        last_attempt_utc TEXT,
         last_success_utc TEXT,
+        last_http_status INTEGER,
+        last_error TEXT,
         failure_count INTEGER DEFAULT 0)');
+    $pushCols = [];
+    $pushInfo = $db->query("PRAGMA table_info(push_subscriptions)");
+    while ($row = $pushInfo->fetchArray(SQLITE3_ASSOC)) $pushCols[] = $row['name'];
+    foreach ([
+        ['p256dh','TEXT'], ['auth_key','TEXT'], ['last_attempt_utc','TEXT'],
+        ['last_http_status','INTEGER'], ['last_error','TEXT']
+    ] as $c) {
+        if (!in_array($c[0], $pushCols, true)) @$db->exec("ALTER TABLE push_subscriptions ADD COLUMN {$c[0]} {$c[1]}");
+    }
     $db->exec('DROP INDEX IF EXISTS idx_push_endpoint');
     $db->exec('CREATE INDEX IF NOT EXISTS idx_push_endpoint_lookup ON push_subscriptions(endpoint)');
 
@@ -105,6 +119,10 @@ function tp_db(): SQLite3 {
         UNIQUE(device_id, reminder_key),
         FOREIGN KEY(device_id) REFERENCES push_subscriptions(device_id) ON DELETE CASCADE)');
     $db->exec('CREATE INDEX IF NOT EXISTS idx_push_due ON push_reminders(state, next_send_utc)');
+    $db->exec('CREATE TABLE IF NOT EXISTS push_runtime (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_utc TEXT NOT NULL)');
 
     return $db;
 }
@@ -251,57 +269,118 @@ function tp_vapid_jwt(string $endpoint, array $keys): string {
 
 /**
  * Send an empty, privacy-preserving Web Push message.
- * The service worker creates a generic notification locally.
+ * Empty payloads are standards-compliant and let the service worker create
+ * the generic notification without sending medication details to a push provider.
  */
-function tp_send_empty_push(string $endpoint): array {
+function tp_send_empty_push(string $endpoint, int $ttl = 86400, string $topic = 'tappill-reminder'): array {
     $keys = tp_vapid_keys();
     $jwt = tp_vapid_jwt($endpoint, $keys);
+    $topic = preg_replace('/[^A-Za-z0-9_-]/', '', $topic) ?: 'tappill-reminder';
+    $topic = substr($topic, 0, 32);
     $headers = [
-        'TTL: 300',
+        'TTL: ' . max(0, min($ttl, 2592000)),
         'Urgency: high',
+        'Topic: ' . $topic,
         'Content-Length: 0',
+        'Content-Type: application/octet-stream',
         'Authorization: vapid t=' . $jwt . ', k=' . $keys['public'],
     ];
 
-    $status = 0; $body = ''; $error = '';
-    if (function_exists('curl_init')) {
-        $ch = curl_init($endpoint);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => '',
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER => false,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_USERAGENT => 'TapPill-WebPush/1.0',
-        ]);
-        $result = curl_exec($ch);
-        $body = is_string($result) ? $result : '';
-        $error = curl_error($ch);
-        $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
-    } else {
-        $context = stream_context_create(['http' => [
-            'method' => 'POST',
-            'header' => implode("\r\n", $headers),
-            'content' => '',
-            'timeout' => 20,
-            'ignore_errors' => true,
-        ]]);
-        $result = @file_get_contents($endpoint, false, $context);
-        $body = is_string($result) ? $result : '';
-        foreach (($http_response_header ?? []) as $line) {
-            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) { $status = (int)$m[1]; break; }
+    $send = static function(array $requestHeaders) use ($endpoint): array {
+        $status = 0; $body = ''; $error = '';
+        if (function_exists('curl_init')) {
+            $ch = curl_init($endpoint);
+            $opts = [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => '',
+                CURLOPT_HTTPHEADER => $requestHeaders,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HEADER => false,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT => 25,
+                CURLOPT_USERAGENT => 'TapPill-WebPush/1.2',
+            ];
+            if (defined('CURL_HTTP_VERSION_2TLS')) $opts[CURLOPT_HTTP_VERSION] = CURL_HTTP_VERSION_2TLS;
+            curl_setopt_array($ch, $opts);
+            $result = curl_exec($ch);
+            $body = is_string($result) ? $result : '';
+            $error = curl_error($ch);
+            $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            curl_close($ch);
+        } else {
+            $context = stream_context_create(['http' => [
+                'method' => 'POST',
+                'header' => implode("\r\n", $requestHeaders),
+                'content' => '',
+                'timeout' => 25,
+                'ignore_errors' => true,
+            ]]);
+            $result = @file_get_contents($endpoint, false, $context);
+            $body = is_string($result) ? $result : '';
+            foreach (($http_response_header ?? []) as $line) {
+                if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) { $status = (int)$m[1]; break; }
+            }
+            if ($result === false && $status === 0) $error = 'HTTP request failed';
         }
-        if ($result === false && $status === 0) $error = 'HTTP request failed';
+        return ['status'=>$status,'body'=>$body,'error'=>$error];
+    };
+
+    $raw = $send($headers);
+
+    /* Compatibility retry for an older Web Push authentication draft. */
+    if (in_array((int)$raw['status'], [401, 403], true)) {
+        $legacy = array_values(array_filter($headers, static fn($h) => stripos($h, 'Authorization:') !== 0));
+        $legacy[] = 'Authorization: WebPush ' . $jwt;
+        $legacy[] = 'Crypto-Key: p256ecdsa=' . $keys['public'];
+        $retry = $send($legacy);
+        if (in_array((int)$retry['status'], [200, 201, 202, 204], true) || (int)$retry['status'] !== 0) {
+            $raw = $retry;
+        }
     }
 
+    $status = (int)$raw['status'];
     return [
         'ok' => in_array($status, [200, 201, 202, 204], true),
         'status' => $status,
         'gone' => in_array($status, [404, 410], true),
-        'error' => $error,
-        'body' => substr($body, 0, 500),
+        'error' => (string)$raw['error'],
+        'body' => substr((string)$raw['body'], 0, 500),
     ];
+}
+
+function tp_runtime_set(SQLite3 $db, string $key, string $value): void {
+    $stmt = $db->prepare('INSERT INTO push_runtime (key, value, updated_utc) VALUES (:k,:v,:u)
+        ON CONFLICT(key) DO UPDATE SET value=:v, updated_utc=:u');
+    $stmt->bindValue(':k', substr($key, 0, 80), SQLITE3_TEXT);
+    $stmt->bindValue(':v', substr($value, 0, 1000), SQLITE3_TEXT);
+    $stmt->bindValue(':u', gmdate('c'), SQLITE3_TEXT);
+    $stmt->execute();
+}
+
+function tp_runtime_get(SQLite3 $db, string $key): ?array {
+    $stmt = $db->prepare('SELECT value, updated_utc FROM push_runtime WHERE key=:k');
+    $stmt->bindValue(':k', $key, SQLITE3_TEXT);
+    $row = $stmt->execute()->fetchArray(SQLITE3_ASSOC);
+    return $row ?: null;
+}
+
+function tp_record_push_result(SQLite3 $db, string $deviceId, array $result): void {
+    $now = gmdate('c');
+    $ok = !empty($result['ok']);
+    $message = trim((string)($result['error'] ?? ''));
+    if ($message === '') $message = trim((string)($result['body'] ?? ''));
+    $stmt = $db->prepare('UPDATE push_subscriptions SET
+        last_attempt_utc=:a,
+        last_success_utc=CASE WHEN :ok=1 THEN :a ELSE last_success_utc END,
+        last_http_status=:s,
+        last_error=:e,
+        failure_count=CASE WHEN :ok=1 THEN 0 ELSE failure_count+1 END,
+        updated_utc=:a
+        WHERE device_id=:d');
+    $stmt->bindValue(':a', $now, SQLITE3_TEXT);
+    $stmt->bindValue(':ok', $ok ? 1 : 0, SQLITE3_INTEGER);
+    $stmt->bindValue(':s', (int)($result['status'] ?? 0), SQLITE3_INTEGER);
+    $stmt->bindValue(':e', $ok ? '' : substr($message ?: 'Push provider rejected the request.', 0, 500), SQLITE3_TEXT);
+    $stmt->bindValue(':d', $deviceId, SQLITE3_TEXT);
+    $stmt->execute();
 }

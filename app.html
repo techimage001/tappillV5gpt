@@ -1,337 +1,1595 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Practice room · Learn Piano Keys</title>
-  <meta name="description" content="Practise real pieces with wait mode, section looping, hand separation, tempo, transpose, count-in, sustain pedal and a grand staff.">
-  <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#14100F">
-  <link rel="canonical" href="https://learnpianokeys.com/app.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Learn Piano Keys">
-  <meta property="og:title" content="Practice room · Learn Piano Keys">
-  <meta property="og:description" content="Practise real pieces with wait mode, section looping, hand separation, tempo, transpose, count-in, sustain pedal and a grand staff.">
-  <meta property="og:url" content="https://learnpianokeys.com/app.html">
-  <meta property="og:image" content="https://learnpianokeys.com/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="en_GB">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Practice room · Learn Piano Keys">
-  <meta name="twitter:description" content="Practise real pieces with wait mode, section looping, hand separation, tempo, transpose, count-in, sustain pedal and a grand staff.">
-  <meta name="twitter:image" content="https://learnpianokeys.com/og-image.png">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
-  <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
-  <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-  <link rel="manifest" href="/site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=5">
-  <script>(function(){try{var t=localStorage.getItem('lpk.theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-</head>
-<body class="wide">
-
-<a class="skip" href="#main">Skip to the main content</a>
-
-<header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Piano Keys</a>
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="/piano-keys-for-beginners.html">Start here</a>
-      <a href="/#pieces">Pieces</a>
-      <a href="/tools.html">Tools</a>
-      <a href="/practice.html">Practice</a>
-      <a href="/#compare">What is free</a>
-      <button class="theme-toggle" id="themeToggle" aria-label="Switch between light and dark">Light</button>
-      <button class="pill signin" id="signInBtn" hidden>Sign in</button>
-      <div class="acct" id="acct" hidden>
-        <button class="acct-btn" id="acctBtn" aria-expanded="false" aria-haspopup="true" aria-label="Your account"><span id="acctInitial">P</span></button>
-        <div class="acct-menu" id="acctMenu" hidden>
-          <p class="acct-email" id="acctEmail"></p>
-          <p class="acct-state">Unlocked, free</p>
-          <button class="pill" id="acctOut">Sign out</button>
-        </div>
-      </div>
-      <a class="btn btn-primary btn-sm nav-cta" href="/app.html">Practice room</a>
-    </nav>
-  </div>
-</header>
-
-<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Practice room</span></div></nav>
-<main id="main">
-<div class="stage">
-
-  <div class="invite" id="invite" hidden>
-    <p><strong>Everything here is free.</strong> Sign up with an email whenever you like and the practice room stays unlocked on this device. Nothing is charged and no card details are ever requested.</p>
-    <div class="invite-actions">
-      <button class="btn btn-primary btn-sm" id="inviteGo">Unlock it now</button>
-      <button class="pill" id="inviteLater">Not just now</button>
-    </div>
-  </div>
-
-
-  <div class="stage-head">
-    <div>
-      <h1 id="pieceTitle">Twinkle, Twinkle, Little Star</h1>
-      <div class="stage-meta" id="pieceMeta"></div>
-    </div>
-    <div class="picker">
-      <span class="badge" id="midiBadge">Checking for MIDI…</span>
-      <span class="badge" id="micBadge">Microphone off</span>
-      <select id="pieceSel" aria-label="Choose a piece"></select>
-    </div>
-  </div>
-
-  <div class="layout">
-    <div>
-      <div class="instrument">
-        <div class="staff-wrap">
-          <canvas id="staff" role="img" aria-label="Grand staff showing the current two bars of music"></canvas>
-        </div>
-        <div class="roll-wrap">
-          <canvas id="roll" role="img" aria-label="Falling note guide above the keyboard"></canvas>
-          <div class="judge" id="judge" aria-hidden="true"></div>
-          <div class="wait-badge" id="waitBadge">waiting for you</div>
-          <div class="take-badge" id="takeBadge">your take</div>
-          <div class="pulse" id="pulse" aria-hidden="true"></div>
-        </div>
-        <div class="keybed in-app">
-          <div class="keys" id="keys" role="group" aria-label="Piano keyboard. Play using your computer keys, a MIDI keyboard, or by clicking the keys."></div>
-        </div>
-      </div>
-
-      <div class="transport">
-        <button class="btn btn-primary btn-sm" id="playBtn">Play</button>
-        <button class="btn btn-ghost btn-sm" id="restartBtn">Restart</button>
-        <div class="tempo">
-          <label for="bpm">Tempo</label>
-          <input type="range" id="bpm" min="30" max="160" value="88">
-          <output id="bpmOut">88</output>
-        </div>
-        <div class="tempo transpose">
-          <label>Key</label>
-          <button class="step" id="transDown" aria-label="Transpose down one semitone">&minus;</button>
-          <output id="transOut">concert</output>
-          <button class="step" id="transUp" aria-label="Transpose up one semitone">+</button>
-          <span class="trans-key" id="transKey"></span>
-        </div>
-        <div class="spacer"></div>
-        <div class="pill-row">
-          <span class="label">Hands</span>
-          <button class="pill active" data-hand="both" aria-pressed="true">Both</button>
-          <button class="pill" data-hand="l" aria-pressed="false">Left</button>
-          <button class="pill" data-hand="r" aria-pressed="false">Right</button>
-        </div>
-      </div>
-
-      <div class="pcard" style="margin-top:20px">
-        <h2>Practice tools</h2>
-        <div class="pill-row">
-          <button class="pill" id="waitMode" aria-pressed="true">Wait mode</button>
-          <button class="pill" id="readMode" aria-pressed="false">Read mode</button>
-          <button class="pill" id="countMode" aria-pressed="true">Count in</button>
-          <button class="pill" id="metroMode" aria-pressed="false">Metronome</button>
-          <button class="pill" id="fingerMode" aria-pressed="true">Fingering</button>
-          <button class="pill" id="nameMode" aria-pressed="true">Note names</button>
-          <button class="pill" id="accompMode" aria-pressed="true">Play other hand</button>
-          <button class="pill" id="pedalMode" aria-pressed="false">Sustain pedal</button>
-          <button class="pill" id="micMode" aria-pressed="false">Use microphone</button>
-        </div>
-        <p class="score-note" style="margin-top:14px">
-          Hold <kbd>Shift</kbd> for the pedal, or use a real one: the app reads sustain from your MIDI keyboard.
-          The microphone option is for acoustic pianos and follows one note at a time, so it is less accurate than MIDI.
-        </p>
-      </div>
-
-      <div class="pcard" style="margin-top:16px">
-        <h2>Your last run</h2>
-        <div class="pill-row">
-          <button class="pill" id="takeBtn">Hear your take</button>
-          <button class="pill" id="takeRefBtn">Take against the reference</button>
-          <button class="pill" id="printBtn">Sheet music</button>
-          <button class="pill" id="shareScoreBtn">Share the sheet music</button>
-          <button class="pill" id="shareLinkBtn">Share the link</button>
-        </div>
-        <p class="score-note" style="margin-top:14px">
-          Hearing your own timing back is the fastest way to fix it. Your playing is replayed from your device only; nothing is uploaded.
-          Sharing an image and sharing a link are separate buttons on purpose: when a picture is attached, some messaging apps drop the text, so the link would never arrive.
-        </p>
-      </div>
-    </div>
-
-    <aside class="panel">
-      <div class="pcard trouble-card">
-        <h2>Your trouble spots</h2>
-        <div id="trouble"></div>
-      </div>
-
-      <div class="pcard">
-        <h2>This session</h2>
-        <div class="scores">
-          <div class="score-row acc"><span class="score-val" id="accVal">·</span><span class="score-lab">Right notes</span></div>
-          <div class="score-row tim"><span class="score-val" id="timVal">·</span><span class="score-lab">In time</span></div>
-        </div>
-      </div>
-
-      <div class="pcard" id="readCard">
-        <h2>Literacy score</h2>
-        <div class="score-row lit"><span class="score-val" id="litVal">·</span><span class="score-lab">Read from the staff</span></div>
-        <p class="score-note" id="litCount">Turn on Read mode to build this</p>
-        <p class="score-note">This only counts notes you played with the falling guide switched off. It is the number that tells you whether you are reading music or memorising bar positions.</p>
-      </div>
-
-      <div class="pcard">
-        <h2>Kept on this device</h2>
-        <div class="score-row streak"><span class="score-val" id="streakVal">0</span><span class="score-lab" id="streakLab">days in a row</span></div>
-        <p class="score-note" id="bestLine">No saved run for this piece yet.</p>
-        <button class="pill" id="resetProgress" style="margin-top:10px;padding:4px 10px;font-size:.75rem">Clear saved progress</button>
-      </div>
-
-      <div class="pcard">
-        <h2>Loop a section <span style="float:right;font-family:var(--mono);color:var(--brass)" id="loopOut">off</span></h2>
-        <div class="bars" id="bars"></div>
-        <p class="score-note" style="margin-top:12px">Tap a bar to loop it. Tap a later bar to extend the loop.
-          <button class="pill" id="clearLoop" style="padding:4px 10px;font-size:.75rem;margin-top:8px">Clear loop</button>
-        </p>
-      </div>
-
-      <div class="pcard">
-        <h2>Teacher's note</h2>
-        <p class="tip" id="pieceTip"></p>
-      </div>
-
-      <div class="pcard">
-        <h2>No keyboard nearby?</h2>
-        <p class="keyhelp">
-          Play with your computer keys: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> for the white notes,
-          <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> for the black ones.<br>
-          <kbd>Z</kbd> / <kbd>X</kbd> shift an octave · <kbd>Space</kbd> play or pause · <kbd>R</kbd> read mode · <kbd>Shift</kbd> sustain.
-        </p>
-      </div>
-    </aside>
-  </div>
-</div>
-
-</main>
-
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-cols">
-      <div>
-        <h2>Learn</h2>
-        <a href="/piano-keys-for-beginners.html">Piano keys for beginners</a>
-        <a href="/#paths">Learning paths</a>
-        <a href="/#basics">Piano keys explained</a>
-      </div>
-      <div>
-        <h2>Play</h2>
-        <a href="/app.html?piece=twinkle">Twinkle, Twinkle</a>
-        <a href="/app.html?piece=ode-to-joy">Ode to Joy</a>
-        <a href="/app.html?piece=fur-elise">F&uuml;r Elise</a>
-      </div>
-      <div>
-        <h2>Tools</h2>
-        <a href="/tools.html#chords">Chord finder</a>
-        <a href="/tools.html#scales">Scale explorer</a>
-        <a href="/tools.html#metronome">Metronome</a>
-        <a href="/practice.html">Practice tracker</a>
-      </div>
-      <div>
-        <h2>Site</h2>
-        <a href="/contact.html">Contact</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-      </div>
-    </div>
-    <p class="foot-legal">
-      Learn Piano Keys · info@learnpianokeys.com<br>
-      Every piece on this site is in the public domain and all sound is synthesised in your browser. No recordings are used.
-    </p>
-  </div>
-</footer>
-
-
-<div class="gate" id="gate" hidden>
-  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <button class="gate-close" id="gateClose" aria-label="Close" hidden>&times;</button>
-    <p class="eyebrow" id="gateKicker">Free, and it stays free</p>
-    <h2 id="gateTitle">Unlock everything with an email</h2>
-    <p id="gateBlurb"><strong>Signing up is 100% free. Nothing is charged and no card details are ever requested.</strong> It lets us tell you when new pieces, lessons and tools are added, and it keeps the practice room open on this device.</p>
-    <div class="gate-form">
-      <label class="sr-only" for="gateEmail">Your email address</label>
-      <input type="email" id="gateEmail" placeholder="you@example.com" autocomplete="email" inputmode="email">
-      <button class="btn btn-primary" id="gateSubmit">Unlock everything</button>
-    </div>
-    <div class="hp" aria-hidden="true">
-      <label>Leave this empty<input type="text" id="gateWebsite" tabindex="-1" autocomplete="off"></label>
-    </div>
-    <p class="gate-msg" id="gateMsg"></p>
-    <p class="score-note">We send a one-click confirmation link, so nothing happens until you click it in your inbox. Every email has an unsubscribe link and you can ask us to delete your address at any time. See the <a href="/privacy.html">privacy page</a>.</p>
-    <p class="score-note">Already signed up? Enter the same email to unlock this device.</p>
-    <div class="gate-alt" id="gateAlt">
-      <a class="pill" href="/piano-keys-for-beginners.html">Use the free beginner lesson instead</a>
-      <a class="pill" href="/tools.html">Use the free tools instead</a>
-    </div>
-  </div>
-</div>
-
-<div class="hint" id="hint"></div>
-<div id="sr" class="sr-only" role="status" aria-live="polite"></div>
-
-<script src="/assets/pieces.js?v=5"></script>
-<script src="/assets/engine.js?v=5"></script>
-<script src="/assets/gate.js?v=5"></script>
-<script src="/assets/site.js?v=5"></script>
-<script src="/assets/share.js?v=5"></script>
-<script src="/assets/app.js?v=5"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://learnpianokeys.com/#org",
-      "name": "Learn Piano Keys",
-      "url": "https://learnpianokeys.com/",
-      "logo": "https://learnpianokeys.com/favicon-512.png",
-      "email": "info@learnpianokeys.com"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://learnpianokeys.com/#website",
-      "url": "https://learnpianokeys.com/",
-      "name": "Learn Piano Keys",
-      "publisher": {
-        "@id": "https://learnpianokeys.com/#org"
-      },
-      "inLanguage": "en-GB"
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://learnpianokeys.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Practice room",
-          "item": "https://learnpianokeys.com/app.html"
-        }
-      ]
-    }
-  ]
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TapPill Medication Reminder App | Persistent Pill Alarms</title>
+<meta name="description" content="Use TapPill for persistent medication alarms, optional closed-app notifications, flexible schedules, refill tracking and doctor-ready adherence reports.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="bingbot" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#141031" id="metaTheme">
+<link rel="canonical" href="https://tappill.com/app.html">
+<link rel="alternate" hreflang="en-GB" href="https://tappill.com/app.html">
+<link rel="alternate" hreflang="x-default" href="https://tappill.com/app.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.json">
+<meta name="application-name" content="TapPill">
+<meta name="apple-mobile-web-app-title" content="TapPill">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="msapplication-TileColor" content="#141031">
+<meta name="msapplication-config" content="/browserconfig.xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tappill.com/app.html">
+<meta property="og:site_name" content="TapPill">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="TapPill Medication Reminder App">
+<meta property="og:description" content="Persistent alarms, optional closed-app notifications, flexible schedules, refill tracking and doctor-ready reports.">
+<meta property="og:image" content="https://tappill.com/og-image.png">
+<meta property="og:image:secure_url" content="https://tappill.com/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="TapPill medication reminder app">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TapPill Medication Reminder App">
+<meta name="twitter:description" content="Persistent medication alarms and private, flexible tracking.">
+<meta name="twitter:image" content="https://tappill.com/og-image.png">
+<meta name="twitter:image:alt" content="TapPill medication reminder app">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TapPill Medication Reminder","url":"https://tappill.com/app.html","applicationCategory":"HealthApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141031; --bg2:#1c1745; --card:rgba(255,255,255,.05); --card-strong:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.10); --text:#eef0ff; --muted:#9aa0c7; --teal:#00d2c5; --teal-dark:#00a89e;
+  --red:#ff5d73; --amber:#ffb84d; --green:#3ddc97; --shadow:0 8px 32px rgba(0,0,0,.35);
+  --font-display:'Sora',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
 }
+html[data-theme="light"]{
+  --bg:#f9fafb; --bg2:#eef1f6; --card:#ffffff; --card-strong:#ffffff;
+  --border:rgba(15,23,42,.10); --text:#151936; --muted:#5b6480; --shadow:0 6px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .3s}
+#app{max-width:512px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+main{flex:1;padding:16px 16px 96px;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-display)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 13px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+input[type=time],input[type=date]{color-scheme:dark}
+html[data-theme="light"] input[type=time],html[data-theme="light"] input[type=date]{color-scheme:light}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-family:var(--font-display);font-size:15px;padding:13px 20px;border-radius:14px;transition:transform .12s,opacity .2s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn-teal{background:var(--teal);color:#06251f}
+.btn-ghost{background:var(--card-strong);border:1px solid var(--border);color:var(--text)}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{width:auto;padding:8px 14px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.chip-teal{background:rgba(0,210,197,.15);color:var(--teal)}
+.chip-red{background:rgba(255,93,115,.16);color:var(--red)}
+.chip-amber{background:rgba(255,184,77,.16);color:var(--amber)}
+.chip-green{background:rgba(61,220,151,.16);color:var(--green)}
+.chip-muted{background:var(--card-strong);color:var(--muted)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+/* Top bar */
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:800;font-size:19px}
+.logo svg{width:28px;height:28px}
+.tt-badge{font-size:11px;font-weight:700;background:var(--amber);color:#3a2800;padding:3px 9px;border-radius:99px;display:none}
+/* Bottom nav */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:512px;display:flex;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:40}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px}
+nav button.active{color:var(--teal)}
+nav svg{width:22px;height:22px}
+/* Hero button */
+.hero-wrap{display:flex;flex-direction:column;align-items:center;padding:26px 0 20px}
+.hero-btn{width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#12f2e2,var(--teal) 55%,var(--teal-dark));color:#052824;font-family:var(--font-display);font-weight:800;font-size:17px;line-height:1.25;box-shadow:0 0 0 0 rgba(0,210,197,.45),0 16px 40px rgba(0,210,197,.28);animation:heartbeat 2.6s ease-in-out infinite;position:relative}
+.hero-btn:active{transform:scale(.95)}
+@keyframes heartbeat{0%,100%{box-shadow:0 0 0 0 rgba(0,210,197,.40),0 16px 40px rgba(0,210,197,.25)}50%{box-shadow:0 0 0 22px rgba(0,210,197,0),0 16px 40px rgba(0,210,197,.25)}}
+.hero-sub{margin-top:14px;font-size:13px;color:var(--muted)}
+/* Dose cards */
+.dose{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.dose .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--card-strong);flex-shrink:0;font-size:20px}
+.dose.overdue{border-color:rgba(255,93,115,.5);animation:pulseRed 1.6s infinite}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(255,93,115,.30)}50%{box-shadow:0 0 0 8px rgba(255,93,115,0)}}
+.dose .info{flex:1;min-width:0}
+.dose .name{font-weight:700;font-family:var(--font-display);font-size:15px}
+.dose .meta{font-size:12.5px;color:var(--muted)}
+.dose .act{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{width:38px;height:38px;border-radius:11px;background:var(--card-strong);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:18px;height:18px}
+/* Trophies */
+.trophies{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.trophy{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card);border:1px solid var(--border);font-size:21px}
+.trophy span{font-size:8.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.1;padding:0 2px}
+.trophy.locked{opacity:.32;filter:grayscale(1)}
+.trophy.unlocked{border-color:rgba(0,210,197,.45);background:rgba(0,210,197,.08)}
+/* Modals & sheets */
+.overlay{position:fixed;inset:0;background:rgba(8,6,25,.66);backdrop-filter:blur(6px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.overlay.center{align-items:center;padding:20px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--bg2);width:100%;max-width:512px;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto;animation:slideUp .28s cubic-bezier(.2,.9,.3,1)}
+.overlay.center .sheet{border-radius:22px;max-width:400px;animation:scaleIn .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes scaleIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.sheet h2{font-size:19px;margin-bottom:4px}
+.grab{width:42px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 14px}
+/* Alarm fullscreen */
+.alarm-full{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#3d0f1e,#141031 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;animation:fadeIn .25s}
+.alarm-ring{width:130px;height:130px;border-radius:50%;background:rgba(255,93,115,.14);display:flex;align-items:center;justify-content:center;font-size:52px;animation:pulseRed 1.2s infinite;margin-bottom:22px}
+/* Segmented */
+.seg{display:flex;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--teal);color:#06251f}
+.daypick{display:flex;gap:6px}
+.daypick button{flex:1;padding:9px 0;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted)}
+.daypick button.on{background:var(--teal);color:#06251f;border-color:var(--teal)}
+.timerow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+/* Toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;background:var(--card-strong);border:1px solid var(--border);backdrop-filter:blur(16px);color:var(--text);padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+/* Onboarding */
+.ob{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;max-width:512px;margin:0 auto;padding:28px 22px calc(24px + env(safe-area-inset-bottom))}
+.ob .body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.ob-icon{font-size:56px;margin-bottom:18px}
+.ob h1{font-size:27px;line-height:1.2;margin-bottom:12px}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:18px}
+.dots span{width:8px;height:8px;border-radius:99px;background:var(--border)}
+.dots span.on{background:var(--teal);width:22px;transition:width .25s}
+.terms-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;height:38dvh;overflow-y:auto;font-size:13px;color:var(--muted);line-height:1.6}
+.feature-li{display:flex;gap:13px;margin-bottom:17px;align-items:flex-start}
+.feature-li .fi{width:42px;height:42px;border-radius:12px;background:rgba(0,210,197,.12);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+/* History */
+.day-h{font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--muted);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.log-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border)}
+.log-row:last-child{border-bottom:none}
+/* Med list */
+.med-card{margin-bottom:10px}
+.stockbar{height:5px;border-radius:99px;background:var(--card-strong);margin-top:9px;overflow:hidden}
+.stockbar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.stockbar i.low{background:var(--red)}
+/* Settings */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);gap:12px}
+.set-row:last-child{border-bottom:none}
+.switch{width:46px;height:27px;border-radius:99px;background:var(--card-strong);border:1px solid var(--border);position:relative;flex-shrink:0;transition:background .2s}
+.switch i{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch.on{background:var(--teal)}
+.switch.on i{transform:translateX(19px);background:#06251f}
+/* Adherence calendar (v4) */
+.range-chips{display:flex;gap:8px;margin:10px 0 12px}
+.range-chips button{flex:1;padding:8px 0;border-radius:11px;background:var(--card);border:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--muted)}
+.range-chips button.on{background:var(--teal);color:#06251f;border-color:var(--teal)}
+.stat-pills{display:flex;gap:8px;margin-bottom:10px}
+.stat-pill{flex:1;border-radius:13px;padding:9px 6px;text-align:center;border:1px solid var(--border)}
+.stat-pill b{display:block;font-family:var(--font-display);font-size:16px}
+.stat-pill span{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.sp-g{background:rgba(61,220,151,.10)}.sp-g b,.sp-g span{color:var(--green)}
+.sp-a{background:rgba(255,184,77,.10)}.sp-a b,.sp-a span{color:var(--amber)}
+.sp-r{background:rgba(255,93,115,.10)}.sp-r b,.sp-r span{color:var(--red)}
+.dist-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--card-strong);margin-bottom:16px}
+.dist-bar i{display:block;height:100%}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-family:var(--font-display);font-size:14px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:2px 0}
+.cal-day{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;border:1px solid transparent;color:var(--muted);background:var(--card)}
+.cal-day.empty{background:none}
+.cal-day.future{opacity:.28}
+.cal-day.grey{opacity:.55}
+.cal-day.green{background:rgba(61,220,151,.18);color:var(--green);border-color:rgba(61,220,151,.4)}
+.cal-day.amber{background:rgba(255,184,77,.18);color:var(--amber);border-color:rgba(255,184,77,.4)}
+.cal-day.red{background:rgba(255,93,115,.18);color:var(--red);border-color:rgba(255,93,115,.45)}
+.cal-day.today{outline:2px solid var(--teal);outline-offset:1px}
+/* Sound unlock chip (v4) */
+#soundChip{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:45;background:rgba(0,210,197,.14);border:1px solid var(--teal);color:var(--teal);font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:99px;backdrop-filter:blur(12px);display:none;animation:slideUp .3s}
+/* Banner */
+.banner{display:flex;gap:12px;align-items:center;background:rgba(0,210,197,.08);border:1px solid rgba(0,210,197,.3);border-radius:16px;padding:13px;margin-bottom:14px;animation:slideUp .3s}
+/* Footer disclaimer */
+.disclaimer{text-align:center;font-size:10.5px;color:var(--muted);opacity:.75;padding:18px 20px 6px;line-height:1.5}
+.disclaimer a{color:var(--muted)}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .e-ic{font-size:44px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="/" class="logo" aria-label="TapPill homepage" style="text-decoration:none;color:inherit"><svg viewBox="0 0 48 48" fill="none"><rect x="4" y="14" width="40" height="20" rx="10" fill="#00d2c5"/><rect x="4" y="14" width="20" height="20" rx="10" fill="#eef0ff"/><circle cx="33" cy="24" r="3.4" fill="#141031"/></svg>TapPill</a>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="tpAccount"></span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" onclick="toggleTheme()">🌓</button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu" onclick="openSiteMenu()">☰</button>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button data-p="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-p="manage" onclick="go('manage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7z"/><path d="M7 10l7 7"/></svg>Manage</button>
+    <button data-p="history" onclick="go('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History</button>
+    <button data-p="settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.05a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>Settings</button>
+  </nav>
+  <div id="modals"></div>
+  <div id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ============ STATE ============ */
+const LS_KEY = "tappill_v2";
+const defaults = () => ({
+  meds: [], logs: [], snoozes: {}, fired: {},
+  settings: { theme:"dark", sound:true, quietOn:false, quietStart:"22:00", quietEnd:"07:00", offset:0 },
+  user: null, usage: 0, accountDismissed: false, onboarded: false,
+  push: { enabled:false, deviceId:"", deviceToken:"", lastSync:null, lastTest:null, lastError:"", serverStatus:null }
+});
+let S = load();
+function load(){ try{ const raw = localStorage.getItem(LS_KEY); if(!raw) return defaults(); const d = Object.assign(defaults(), JSON.parse(raw)); d.settings = Object.assign(defaults().settings, d.settings); d.push = Object.assign(defaults().push, d.push||{}); return d; }catch(e){ return defaults(); } }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ============ TIME ============ */
+const now = () => new Date(Date.now() + (S.settings.offset||0));
+const dkey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseD = s => { const [y,m,dd]=s.split("-").map(Number); return new Date(y,m-1,dd); };
+const addDays = (d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const fmtT = d => d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+const fmtD = d => d.toLocaleDateString([], {weekday:"short", day:"numeric", month:"short"});
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ============ DOSE ENGINE ============ */
+function lastTaken(medId){
+  let best=null;
+  for(const l of S.logs) if(l.medId===medId && l.action==="taken"){ const t=new Date(l.at); if(!best||t>best) best=t; }
+  return best;
+}
+// scheduled dose instances for a med on a given date (Date at midnight)
+function dosesOn(med, day){
+  if(med.schedule.type==="prn") return [];
+  const ds = dkey(day);
+  if(med.startDate && ds < med.startDate) return [];
+  if(med.endDate && ds > med.endDate) return [];
+  if(med.schedule.type==="interval"){
+    // Next due = last taken date + interval; if never taken, the start date.
+    // An untaken interval dose stays pinned to its due date (shows as overdue) until acted on.
+    const lt = lastTaken(med.id);
+    const dueDay = lt ? addDays(startOfDay(lt), med.schedule.intervalDays) : parseD(med.startDate);
+    const isToday = ds === dkey(startOfDay(now()));
+    const isDueDay = ds === dkey(dueDay);
+    const rolledOverdue = isToday && dkey(dueDay) < ds; // due day passed, still untaken → surface today
+    if(!isDueDay && !rolledOverdue) return [];
+    const anchorDay = rolledOverdue ? dueDay : day;
+    return (med.schedule.times||["08:00"]).map(t=>{
+      const [h,m]=t.split(":").map(Number);
+      const due=new Date(anchorDay); due.setHours(h,m,0,0);
+      return { key: med.id+"|"+dkey(anchorDay)+"|"+t, med, due };
+    });
+  }
+  let scheduled = false;
+  if(med.schedule.type==="daily") scheduled = true;
+  else if(med.schedule.type==="days") scheduled = med.schedule.days.includes(day.getDay());
+  else if(med.schedule.type==="cycle"){
+    const on = med.schedule.daysOn||21, off = med.schedule.daysOff||7;
+    const idx = ((daysBetween(parseD(med.startDate), day) % (on+off)) + (on+off)) % (on+off);
+    scheduled = idx < on;
+  }
+  if(!scheduled) return [];
+  return (med.schedule.times||["08:00"]).map(t=>{
+    const [h,m]=t.split(":").map(Number);
+    const due=new Date(day); due.setHours(h,m,0,0);
+    return { key: med.id+"|"+ds+"|"+t, med, due };
+  });
+}
+function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+function startOfDay(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function takenSince(medId, since){ return S.logs.some(l=>l.medId===medId && l.action==="taken" && new Date(l.at)>=since); }
+function logFor(key){ return S.logs.find(l=>l.key===key); }
+function statusOf(dose){
+  const lg = logFor(dose.key);
+  if(lg) return lg.action; // taken | skipped
+  const sn = S.snoozes[dose.key];
+  const t = now();
+  if(sn && new Date(sn) > t) return "snoozed";
+  if(t < dose.due) return "upcoming";
+  if(t - dose.due <= 15*60000) return "due";
+  return "overdue";
+}
+function todayDoses(){
+  const day = startOfDay(now());
+  let out=[];
+  for(const m of S.meds) out = out.concat(dosesOn(m, day));
+  out.sort((a,b)=>a.due-b.due);
+  return out;
+}
+function prnMeds(){ return S.meds.filter(m=>m.schedule.type==="prn"); }
+function prnLockedUntil(med){
+  const lt = lastTaken(med.id);
+  if(!lt || !med.schedule.minGapHours) return null;
+  const unlock = new Date(lt.getTime() + med.schedule.minGapHours*3600000);
+  return unlock > now() ? unlock : null;
+}
+
+/* ============ ACTIONS ============ */
+function markTaken(dose){
+  S.logs.push({ id:crypto.randomUUID(), key:dose.key||null, medId:dose.med.id, medName:dose.med.name, dosage:dose.med.dosage+" "+dose.med.unit, due:dose.due?dose.due.toISOString():null, action:"taken", reason:null, at:now().toISOString() });
+  if(dose.key){ delete S.snoozes[dose.key]; delete S.fired[dose.key]; }
+  const m = S.meds.find(x=>x.id===dose.med.id);
+  if(m && m.stock!=null && m.stock>0){ m.stock--; if(m.lowStock!=null && m.stock<=m.lowStock) toast("⚠️ "+m.name+" is low: "+m.stock+" left"); }
+  save(); acknowledgePushReminder(dose.key||""); schedulePushSync(); stopAlarm(); render();
+  toast("✓ "+dose.med.name+" logged as taken");
+}
+function markSkipped(dose, reason){
+  S.logs.push({ id:crypto.randomUUID(), key:dose.key, medId:dose.med.id, medName:dose.med.name, dosage:dose.med.dosage+" "+dose.med.unit, due:dose.due.toISOString(), action:"skipped", reason:reason||"No reason given", at:now().toISOString() });
+  delete S.snoozes[dose.key]; delete S.fired[dose.key];
+  save(); acknowledgePushReminder(dose.key||""); schedulePushSync(); stopAlarm(); render();
+  toast(dose.med.name+" skipped");
+}
+function snoozeDose(dose, mins=15){
+  S.snoozes[dose.key] = new Date(now().getTime()+mins*60000).toISOString();
+  delete S.fired[dose.key];
+  save(); schedulePushSync(); stopAlarm(); render();
+  toast("⏰ Snoozed "+mins+" min, it will come back");
+}
+
+/* ============ SOUND & VOICE ============ */
+let audioCtx=null, alarmTimer=null, voiceTimer=null;
+let audioSessionReady=false, audioLastError="", cachedVoices=[];
+window.__tpActiveAlarm=null;
+
+function refreshVoices(){
+  try{ cachedVoices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ cachedVoices=[]; }
+  return cachedVoices;
+}
+if("speechSynthesis" in window){
+  refreshVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
+}
+function preferredVoice(){
+  const voices=refreshVoices();
+  return voices.find(v=>/^en-GB$/i.test(v.lang)) || voices.find(v=>/^en(-|_)/i.test(v.lang)) || voices[0] || null;
+}
+function showAudioChip(message="🔊 Tap to enable alarm sound & voice"){
+  if(!S.settings.sound || !S.onboarded) return;
+  let chip=document.getElementById("soundChip");
+  if(!chip){
+    chip=document.createElement("button"); chip.id="soundChip"; chip.type="button";
+    chip.onclick=()=>activateAlarmAudio(true);
+    document.body.appendChild(chip);
+  }
+  chip.textContent=message; chip.style.display="block";
+}
+function hideAudioChip(){ const chip=document.getElementById("soundChip"); if(chip) chip.style.display="none"; }
+function setAudioError(message){ audioLastError=message||"Sound or voice was blocked by the browser."; showAudioChip("🔊 Tap to start sound & voice"); }
+async function ensureAudioReady(playTest=false){
+  if(!S.settings.sound) return false;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx){
+      audioCtx=audioCtx||new Ctx();
+      if(audioCtx.state==="suspended") await audioCtx.resume();
+      if(audioCtx.state!=="running") throw new Error("Browser audio is still paused.");
+      if(playTest){
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime;
+        o.type="sine"; o.frequency.setValueAtTime(880,t);
+        g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.025); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+        o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+.24);
+      }
+    }
+    try{ if("speechSynthesis" in window) speechSynthesis.resume(); }catch(e){}
+    audioSessionReady=true; audioLastError=""; hideAudioChip(); return true;
+  }catch(e){ setAudioError(e.message||"Tap once to allow alarm audio."); return false; }
+}
+async function ping(times=1){
+  if(!S.settings.sound || inQuietHours()) return false;
+  const ready=await ensureAudioReady(false); if(!ready) return false;
+  try{
+    for(let i=0;i<times;i++){
+      const t=audioCtx.currentTime+i*.5;
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(1175,t+.12);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.28,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+.45);
+    }
+    return true;
+  }catch(e){ setAudioError(e.message); return false; }
+}
+function speakText(text, explicit=false){
+  return new Promise(async resolve=>{
+    if(!S.settings.sound || inQuietHours()){ resolve(false); return; }
+    if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+      setAudioError("Spoken voice is not supported by this browser."); resolve(false); return;
+    }
+    if(!audioSessionReady){
+      const ready=await ensureAudioReady(false);
+      if(!ready && !explicit){ resolve(false); return; }
+    }
+    try{
+      speechSynthesis.cancel(); speechSynthesis.resume();
+      const u=new SpeechSynthesisUtterance(text);
+      const voice=preferredVoice(); if(voice) u.voice=voice;
+      u.lang=(voice&&voice.lang)||"en-GB"; u.rate=.94; u.pitch=1; u.volume=1;
+      let started=false;
+      u.onstart=()=>{ started=true; audioSessionReady=true; audioLastError=""; hideAudioChip(); };
+      u.onend=()=>resolve(true);
+      u.onerror=e=>{ setAudioError("Spoken voice was blocked. Tap Enable & test sound in Settings."); resolve(false); };
+      setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch(e){ setAudioError(e.message); resolve(false); } },60);
+      setTimeout(()=>{ if(!started && !speechSynthesis.speaking){ setAudioError("Spoken voice did not start. Tap to enable it."); resolve(false); } },1400);
+    }catch(e){ setAudioError(e.message); resolve(false); }
+  });
+}
+async function playRecordedClip(src, explicit=false){
+  if(!src || !S.settings.sound || inQuietHours()) return false;
+  if(!audioSessionReady){ const ready=await ensureAudioReady(false); if(!ready&&!explicit) return false; }
+  try{
+    if(window.__tpClip){ try{ window.__tpClip.pause(); window.__tpClip.currentTime=0; }catch(e){} }
+    const clip=new Audio(src); clip.preload="auto"; clip.volume=1; clip.playsInline=true; window.__tpClip=clip;
+    await clip.play(); audioSessionReady=true; audioLastError=""; hideAudioChip(); return true;
+  }catch(e){ setAudioError("Recorded voice was blocked. Tap Enable & test sound in Settings."); return false; }
+}
+function doseSpeech(med,st){
+  return (st==="overdue"?"Overdue. ":"Time for your ")+med.name+", "+med.dosage+" "+med.unit+".";
+}
+async function speakDose(med,st,explicit=false){
+  if(!S.settings.sound || inQuietHours() || !med) return false;
+  const mode=med.voiceMode||"sound";
+  if(mode==="spoken") return speakText(doseSpeech(med,st),explicit);
+  if(mode==="recorded"&&med.voiceClip) return playRecordedClip(med.voiceClip,explicit);
+  return true;
+}
+function startAlarmSound(med,st){
+  stopAlarmSound(); window.__tpActiveAlarm={med,st};
+  ping(3); speakDose(med,st,false);
+  alarmTimer=setInterval(()=>ping(3),4000);
+  if(med&&(med.voiceMode==="spoken"||med.voiceMode==="recorded")) voiceTimer=setInterval(()=>speakDose(med,st,false),9000);
+  if(navigator.vibrate) try{ navigator.vibrate([300,120,300,120,500]); }catch(e){}
+  if(!audioSessionReady) showAudioChip("🔊 Tap to start alarm sound & voice");
+}
+function stopAlarmSound(){
+  if(alarmTimer){ clearInterval(alarmTimer); alarmTimer=null; }
+  if(voiceTimer){ clearInterval(voiceTimer); voiceTimer=null; }
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  if(window.__tpClip) try{ window.__tpClip.pause(); }catch(e){}
+  window.__tpActiveAlarm=null;
+}
+async function activateAlarmAudio(withTest=false){
+  S.settings.sound=true; save();
+  const ok=await ensureAudioReady(withTest);
+  if(!ok){ toast(audioLastError||"Sound is still blocked"); return false; }
+  const active=window.__tpActiveAlarm;
+  if(active){ await ping(2); await speakDose(active.med,active.st,true); }
+  else if(withTest){ await speakText("TapPill sound and spoken reminders are enabled.",true); }
+  toast("Sound and voice enabled ✓"); render(); return true;
+}
+async function testSoundAndVoice(){ await activateAlarmAudio(true); }
+function stopAlarm(){ stopAlarmSound(); const el=document.getElementById("alarmFull"); if(el) el.remove(); const ov=document.getElementById("remOv"); if(ov) ov.remove(); }
+function inQuietHours(){
+  if(!S.settings.quietOn) return false;
+  const t=now(); const cur=t.getHours()*60+t.getMinutes();
+  const [sh,sm]=S.settings.quietStart.split(":").map(Number), [eh,em]=S.settings.quietEnd.split(":").map(Number);
+  const s=sh*60+sm,e=eh*60+em;
+  return s<=e?(cur>=s&&cur<e):(cur>=s||cur<e);
+}
+
+/* ============ RELIABLE CLOSED-APP REMINDERS ============ */
+let pushSyncTimer=null;
+function pushState(){ S.push=Object.assign(defaults().push,S.push||{}); return S.push; }
+function pushSupported(){ return location.protocol==="https:"&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window; }
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }
+function isAndroid(){ return /Android/i.test(navigator.userAgent); }
+function isWindows(){ return /Windows/i.test(navigator.userAgent); }
+function isStandalone(){ return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true; }
+function notificationHelpText(){
+  if(isIOS()) return "Open iPhone/iPad Settings → Notifications → TapPill, turn on Allow Notifications, then enable Lock Screen and Sounds. If TapPill is not listed, open it from its Home Screen icon and press Allow again.";
+  if(isAndroid()) return "Open Android Settings → Notifications → App notifications, allow Chrome or TapPill, enable Lock screen notifications and sound, and allow background/battery activity.";
+  if(isWindows()) return "Open Windows Settings → System → Notifications, allow Google Chrome and Lock screen notifications. In Chrome Settings → System, allow background apps to continue after Chrome closes.";
+  return "Open your device Settings → Notifications, allow TapPill or this browser, and enable Lock Screen display and sound.";
+}
+function openNotificationHelp(){
+  openModal(`<div class="grab"></div><h2>Allow TapPill notifications</h2><p class="muted small">${notificationHelpText()}</p><p class="small muted" style="margin-top:10px">After changing the setting, return to TapPill and press <b>Repair / renew</b>, then <b>Test now</b>.</p><button class="btn btn-teal" style="margin-top:14px" onclick="closeModal();repairReliableReminders()">I changed it — repair now</button><button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Close</button>`);
+}
+function b64ToBytes(base64){ const pad="=".repeat((4-base64.length%4)%4); const raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...raw].map(c=>c.charCodeAt(0))); }
+function sameBytes(a,b){ if(!a||!b) return false; const x=new Uint8Array(a),y=new Uint8Array(b); return x.length===y.length&&x.every((v,i)=>v===y[i]); }
+async function pushApi(payload){
+  const r=await fetch("push-api.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  const d=await r.json().catch(()=>({ok:false,msg:"Unexpected server response."}));
+  if(!r.ok||!d.ok) throw Object.assign(new Error(d.msg||"Reminder service error."),{details:d,status:r.status});
+  return d;
+}
+async function getPushConfig(){
+  const r=await fetch("push-api.php?ts="+Date.now(),{cache:"no-store"});
+  const d=await r.json().catch(()=>({ok:false,msg:"Unexpected server response."}));
+  if(!r.ok||!d.ok||!d.publicKey) throw new Error(d.msg||"Reminder service is unavailable.");
+  return d;
+}
+async function swReady(){
+  const reg=await navigator.serviceWorker.register("sw.js",{scope:"/",updateViaCache:"none"});
+  try{ await reg.update(); }catch(e){}
+  return navigator.serviceWorker.ready;
+}
+function ensureDeviceId(){ const p=pushState(); if(!p.deviceId) p.deviceId="tp_"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2)); return p.deviceId; }
+async function ensurePushSubscription(reg,publicKey,forceRenew=false){
+  const expected=b64ToBytes(publicKey);
+  let sub=await reg.pushManager.getSubscription();
+  const currentKey=sub?.options?.applicationServerKey;
+  if(sub&&(forceRenew||!sameBytes(currentKey,expected))){ try{ await sub.unsubscribe(); }catch(e){} sub=null; }
+  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expected});
+  return sub;
+}
+function upcomingPushReminders(days=21){
+  const out=[],seen=new Set(),start=startOfDay(now()),cutoff=now().getTime()-30*3600000;
+  for(let i=0;i<=days;i++){
+    const day=addDays(start,i);
+    for(const med of S.meds){
+      for(const dose of dosesOn(med,day)){
+        if(seen.has(dose.key)||logFor(dose.key)) continue;
+        let due=dose.due; const sn=S.snoozes[dose.key]; if(sn&&new Date(sn)>now()) due=new Date(sn);
+        if(due.getTime()<cutoff) continue;
+        seen.add(dose.key); out.push({key:dose.key,dueUtc:due.toISOString(),persistence:med.persistence||"persistent"});
+      }
+    }
+  }
+  return out.slice(0,650);
+}
+async function syncPushReminders(silent=true){
+  const p=pushState(); if(!p.enabled||!p.deviceId||!p.deviceToken||!navigator.onLine) return false;
+  try{
+    const d=await pushApi({action:"sync",deviceId:p.deviceId,deviceToken:p.deviceToken,reminders:upcomingPushReminders()});
+    p.lastSync=d.syncedUtc||new Date().toISOString(); p.lastError=""; save();
+    if(!silent) toast("Reliable reminders synchronised ✓"); return true;
+  }catch(e){ p.lastError=e.message||"Sync failed"; save(); if(!silent) toast(p.lastError); return false; }
+}
+function schedulePushSync(){ clearTimeout(pushSyncTimer); pushSyncTimer=setTimeout(()=>syncPushReminders(true),1200); }
+async function registerReliableReminders(forceRenew=false){
+  if(isIOS()&&!isStandalone()) throw new Error("On iPhone or iPad, first add TapPill to the Home Screen and open it from the new icon.");
+  if(!pushSupported()) throw new Error("Closed-app notifications are not supported in this browser.");
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted") throw new Error("Notification permission was not allowed. Open browser or device notification settings and allow TapPill.");
+  const [reg,cfg]=await Promise.all([swReady(),getPushConfig()]);
+  const sub=await ensurePushSubscription(reg,cfg.publicKey,forceRenew);
+  const deviceId=ensureDeviceId();
+  const d=await pushApi({action:"subscribe",deviceId,subscription:sub.toJSON()});
+  const p=pushState(); p.enabled=true; p.deviceToken=d.deviceToken; p.lastError=""; p.serverStatus=null; save();
+  await syncPushReminders(true); await refreshPushStatus(false); return true;
+}
+async function enableReliableReminders(){
+  try{
+    await registerReliableReminders(false); render();
+    openModal(`<div class="grab"></div><h2>Notifications enabled</h2><p class="muted small">TapPill can now ask the browser's push service to show system notifications while the app is closed and online.</p><button class="btn btn-teal" style="margin-top:14px" onclick="closeModal();testReliableReminderNow()">Send a test now</button><button class="btn btn-ghost" style="margin-top:9px" onclick="openNotificationHelp()">Lock Screen settings</button><button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Done</button><p class="small muted" style="margin-top:12px">The operating system controls Lock Screen visibility and sound. TapPill cannot bypass Silent, Focus or Do Not Disturb.</p>`);
+  }catch(e){
+    const p=pushState(); p.lastError=e.message||"Could not enable reminders"; save(); render();
+    if("Notification" in window && Notification.permission==="denied") openNotificationHelp(); else toast(p.lastError);
+  }
+}
+async function repairReliableReminders(){
+  try{ await registerReliableReminders(true); render(); toast("Push subscription repaired ✓"); }
+  catch(e){ const p=pushState(); p.lastError=e.message||"Repair failed"; save(); render(); toast(p.lastError); }
+}
+async function autoRepairPushSubscription(){
+  const p=pushState(); if(!p.enabled||Notification.permission!=="granted"||!pushSupported()) return;
+  try{
+    const [reg,cfg]=await Promise.all([swReady(),getPushConfig()]);
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub||!sameBytes(sub.options?.applicationServerKey,b64ToBytes(cfg.publicKey))){
+      const renewed=await ensurePushSubscription(reg,cfg.publicKey,true);
+      const d=await pushApi({action:"subscribe",deviceId:ensureDeviceId(),subscription:renewed.toJSON()});
+      p.deviceToken=d.deviceToken; p.lastError=""; save(); await syncPushReminders(true);
+    }
+  }catch(e){ p.lastError="Reminder repair needed: "+(e.message||"unknown error"); save(); }
+}
+async function disableReliableReminders(){
+  const p=pushState();
+  try{ if(p.deviceId&&p.deviceToken) await pushApi({action:"unsubscribe",deviceId:p.deviceId,deviceToken:p.deviceToken}); }catch(e){}
+  try{ const reg=await navigator.serviceWorker.ready; const sub=await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
+  S.push=Object.assign(defaults().push,{deviceId:p.deviceId}); save(); render(); toast("Closed-app reminders disabled");
+}
+async function refreshPushStatus(redraw=true){
+  const p=pushState(); if(!p.enabled||!p.deviceToken) return null;
+  try{ const d=await pushApi({action:"status",deviceId:p.deviceId,deviceToken:p.deviceToken}); p.serverStatus=d; p.lastError=d.lastError||""; save(); if(redraw) render(); return d; }
+  catch(e){ p.lastError=e.message||"Could not check reminder service"; save(); if(redraw) render(); return null; }
+}
+async function testReliableReminderNow(){
+  const p=pushState(); if(!p.enabled){ await enableReliableReminders(); if(!pushState().enabled) return; }
+  try{
+    toast("Sending system notification…");
+    const d=await pushApi({action:"testNow",deviceId:p.deviceId,deviceToken:p.deviceToken});
+    p.lastTest=d.sentUtc||new Date().toISOString(); p.lastError=""; save(); await refreshPushStatus(false); render();
+    openModal(`<div class="grab"></div><h2>Test accepted ✓</h2><p class="muted small">The push provider accepted the notification (HTTP ${d.providerStatus}). It should appear in your notification centre shortly.</p><p class="small muted" style="margin-top:10px">If it does not appear, check device notification settings, Lock Screen permission, Do Not Disturb/Focus and browser background permissions. Then use Repair / renew.</p><button class="btn btn-teal" style="margin-top:14px" onclick="closeModal()">Done</button>`);
+  }catch(e){ p.lastError=e.message||"Test failed"; save(); await refreshPushStatus(false); render(); toast(p.lastError); }
+}
+async function testLockScreenReminder(){
+  const p=pushState(); if(!p.enabled){ await enableReliableReminders(); return; }
+  const st=await refreshPushStatus(false);
+  if(!st?.schedulerHealthy){
+    render(); openModal(`<div class="grab"></div><h2>Scheduler is not running</h2><p class="muted small">The one-minute lock-screen test needs the Hostinger cron job. In Hostinger open <b>Websites → Dashboard → Cron Jobs</b>, create a PHP job for <b>cron-send-reminders.php</b>, and run it every minute.</p><button class="btn btn-teal" style="margin-top:14px" onclick="closeModal()">Got it</button>`); return;
+  }
+  try{
+    const d=await pushApi({action:"test",deviceId:p.deviceId,deviceToken:p.deviceToken}); p.lastTest=d.dueUtc; save(); render();
+    openModal(`<div class="grab"></div><h2>Lock your screen now</h2><p class="muted small">A TapPill test is scheduled for about one minute from now. Close TapPill or lock the device. The system notification should appear on the Lock Screen if your device allows it.</p><button class="btn btn-ghost" style="margin-top:14px" onclick="closeModal()">Close</button>`);
+  }catch(e){ p.lastError=e.message||"Scheduled test failed"; save(); render(); toast(p.lastError); }
+}
+function acknowledgePushReminder(key){ const p=pushState(); if(!p.enabled||!p.deviceToken) return; pushApi({action:"acknowledge",deviceId:p.deviceId,deviceToken:p.deviceToken,reminderKey:key}).catch(()=>{}); }
+function pushStatusLabel(){
+  const p=pushState();
+  if(!pushSupported()) return "Not supported by this browser";
+  if(Notification.permission==="denied") return "Blocked in browser/device settings";
+  if(Notification.permission!=="granted") return "Permission not yet allowed";
+  if(!p.enabled||!p.deviceToken) return "Not enabled";
+  const st=p.serverStatus;
+  if(st?.lastHttpStatus&&st.lastHttpStatus>=400) return "Push provider error (HTTP "+st.lastHttpStatus+")";
+  if(st&&!st.schedulerHealthy) return "Push enabled; server scheduler not detected";
+  return navigator.onLine?"Active ✓":"Active; waiting for internet";
+}
+function pushDiagnosticsHtml(){
+  const st=pushState().serverStatus; if(!st) return "";
+  const rows=[];
+  if(st.lastSuccessUtc) rows.push("Last provider acceptance: "+new Date(st.lastSuccessUtc).toLocaleString());
+  if(st.lastHttpStatus) rows.push("Provider HTTP status: "+st.lastHttpStatus);
+  rows.push(st.schedulerHealthy?"Server scheduler: running ✓":"Server scheduler: not detected in the last 5 minutes");
+  if(st.pendingCount!=null) rows.push("Scheduled reminders on server: "+st.pendingCount);
+  if(st.lastError) rows.push("Last server error: "+esc(st.lastError));
+  return `<div class="small muted" style="margin-top:8px">${rows.map(x=>"• "+x).join("<br>")}</div>`;
+}
+
+/* ============ REMINDER ENGINE ============ */
+function tick(){
+  const t = now();
+  // 5-minute heads-up pings (per-med opt-in), quiet hours respected
+  if(!inQuietHours()) for(const d of todayDoses()){
+    if(!d.med.preAlert) continue;
+    const gap = d.due - t;
+    if(gap > 0 && gap <= 5*60000 && !S.fired["pre|"+d.key]){
+      S.fired["pre|"+d.key] = {count:1,last:t.getTime()}; save();
+      ping(1); toast("⏳ "+d.med.name+" in "+Math.max(1,Math.round(gap/60000))+" min");
+    }
+  }
+  // notifications API (best effort, in-page engine is the guarantee)
+  for(const d of todayDoses()){
+    const st = statusOf(d);
+    if(st!=="due" && st!=="overdue") continue;
+    if(inQuietHours()) continue;
+    const p = d.med.persistence||"persistent";
+    const f = S.fired[d.key] || {count:0,last:0};
+    const since = t.getTime()-f.last;
+    let fire=false;
+    if(p==="gentle") fire = f.count===0;
+    else if(p==="persistent") fire = f.count===0 || since > 3*60000;
+    else fire = f.count===0 || since > 60000; // alarm
+    if(fire){
+      S.fired[d.key]={count:f.count+1,last:t.getTime()}; save();
+      if(p==="alarm") showAlarmFull(d); else showReminder(d, p);
+      try{ if(Notification.permission==="granted" && document.visibilityState!=="visible") navigator.serviceWorker.ready.then(reg=>reg.showNotification("TapPill, "+d.med.name+" is "+(st==="overdue"?"overdue":"due"),{body:d.med.dosage+" "+d.med.unit+" • due "+fmtT(d.due),tag:d.key,renotify:true,icon:"/icons/icon-192.png",badge:"/icons/badge-96.png",data:{url:"/app.html?from=notification"}})); }catch(e){}
+      break; // one modal at a time
+    }
+  }
+  // refresh time-sensitive UI
+  if((page==="home"||page==="history") && !document.getElementById("remOv") && !document.getElementById("alarmFull") && !document.querySelector(".overlay")) render();
+}
+setInterval(tick, 20000);
+
+function showReminder(d, p){
+  if(document.getElementById("remOv")||document.getElementById("alarmFull")) return;
+  ping(p==="persistent"?2:1);
+  const st = statusOf(d);
+  speakDose(d.med, st);
+  openModal(`
+    <div class="grab"></div>
+    <div style="text-align:center;padding:6px 0 4px">
+      <div style="font-size:44px;margin-bottom:8px">💊</div>
+      <span class="chip ${st==="overdue"?"chip-red":"chip-teal"}">${st==="overdue"?"Overdue":"Due now"}</span>
+      <h2 style="margin-top:10px">${esc(d.med.name)}</h2>
+      <p class="muted">${esc(d.med.dosage)} ${esc(d.med.unit)} • due ${fmtT(d.due)}</p>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:16px" onclick="activateAlarmAudio(false)">🔊 Start sound & voice</button>
+    <button class="btn btn-teal" style="margin-top:9px" onclick='actTaken("${d.key}")'>✓ Mark as taken</button>
+    <div class="row" style="margin-top:9px">
+      <button class="btn btn-ghost" onclick='actSnooze("${d.key}")'>Snooze 15m</button>
+      <button class="btn btn-ghost" onclick='askSkip("${d.key}")'>Skip…</button>
+    </div>
+    ${p==="persistent"?'<p class="small muted" style="text-align:center;margin-top:12px">Persistent mode: this reminder returns every 3 minutes until you act.</p>':''}
+  `, "remOv");
+}
+function showAlarmFull(d){
+  if(document.getElementById("alarmFull")) return;
+  const st = statusOf(d);
+  const el=document.createElement("div"); el.className="alarm-full"; el.id="alarmFull";
+  el.innerHTML=`
+    <div class="alarm-ring">💊</div>
+    <span class="chip chip-red">${st==="overdue"?"Overdue":"Due now"}, full alarm</span>
+    <h1 style="font-size:28px;margin:12px 0 4px">${esc(d.med.name)}</h1>
+    <p class="muted" style="margin-bottom:26px">${esc(d.med.dosage)} ${esc(d.med.unit)} • due ${fmtT(d.due)}</p>
+    <div style="width:100%;max-width:340px">
+      <button class="btn btn-ghost" style="margin-bottom:10px" onclick="activateAlarmAudio(false)">🔊 Start sound & voice</button>
+      <button class="btn btn-teal" onclick='actTaken("${d.key}")'>✓ I took it</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-ghost" onclick='actSnooze("${d.key}")'>Snooze 15m</button>
+        <button class="btn btn-ghost" onclick='askSkip("${d.key}")'>Skip…</button>
+      </div>
+      <p class="small muted" style="margin-top:16px">This alarm repeats until you choose an action.</p>
+    </div>`;
+  document.body.appendChild(el);
+  startAlarmSound(d.med, st);
+}
+function findDose(key){ return todayDoses().find(d=>d.key===key); }
+function actTaken(key){ const d=findDose(key); if(d) markTaken(d); else stopAlarm(); }
+function actSnooze(key){ const d=findDose(key); if(d) snoozeDose(d); else stopAlarm(); }
+function askSkip(key){
+  const d=findDose(key); if(!d){ stopAlarm(); return; }
+  stopAlarmSound(); const old=document.getElementById("remOv"); if(old) old.remove(); const af=document.getElementById("alarmFull"); if(af) af.remove();
+  openModal(`
+    <div class="grab"></div>
+    <h2>Skip ${esc(d.med.name)}?</h2>
+    <p class="muted small">A reason helps your doctor report make sense.</p>
+    <label>Reason</label>
+    <select id="skipReason">
+      <option>Forgot / missed the window</option><option>Side effects</option><option>Felt it wasn't needed</option><option>Out of stock</option><option>Doctor's instruction</option><option>Other</option>
+    </select>
+    <button class="btn btn-red" style="margin-top:16px" onclick='confirmSkip("${key}")'>Skip this dose</button>
+    <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>
+  `);
+}
+function confirmSkip(key){ const d=findDose(key); const r=document.getElementById("skipReason").value; closeModal(); if(d) markSkipped(d,r); }
+
+/* ============ ADHERENCE CALENDAR (v4) ============ */
+let histRange = 30, calOffset = 0, histMed = "all";
+function dayStatus(day, medId){
+  medId = medId || histMed;
+  // Only scheduled types colour a day; PRN and interval never paint red.
+  let sched=0, late=false, bad=false;
+  for(const m of S.meds){
+    if(medId!=="all" && m.id!==medId) continue;
+    if(!["daily","days","cycle"].includes(m.schedule.type)) continue;
+    for(const d of dosesOn(m, day)){
+      if(d.due > now()) continue;
+      sched++;
+      const lg = logFor(d.key);
+      if(!lg || lg.action==="skipped"){ bad=true; }
+      else if((new Date(lg.at) - d.due)/60000 >= 60){ late=true; }
+    }
+  }
+  if(!sched) return "grey";
+  if(bad) return "red";
+  if(late) return "amber";
+  return "green";
+}
+function rangeBreakdown(days){
+  let g=0,a=0,r=0; const t=startOfDay(now());
+  for(let i=0;i<days;i++){
+    const st=dayStatus(addDays(t,-i), histMed);
+    if(st==="green")g++; else if(st==="amber")a++; else if(st==="red")r++;
+  }
+  const tot=g+a+r;
+  const pc=n=>tot?Math.round(n/tot*100):0;
+  return {g,a,r,tot,pg:pc(g),pa:pc(a),pr:pc(r)};
+}
+function setRange(n){ histRange=n; render(); }
+function setHistMed(id){ histMed=id; render(); }
+function medAdherence(m, days){
+  if(!["daily","days","cycle"].includes(m.schedule.type)) return null;
+  let sch=0, tk=0; const T=startOfDay(now());
+  for(let i=0;i<days;i++){
+    const day=addDays(T,-i);
+    for(const d of dosesOn(m, day)){
+      if(d.due>now()) continue; sch++;
+      const lg=logFor(d.key); if(lg && lg.action==="taken") tk++;
+    }
+  }
+  return sch? Math.round(tk/sch*100)+"% ("+tk+" of "+sch+")" : "no doses in period";
+}
+function calNav(dir){ calOffset=Math.min(11, Math.max(0, calOffset+dir)); render(); }
+function monthGrid(offset){
+  const t=startOfDay(now());
+  const first=new Date(t.getFullYear(), t.getMonth()-offset, 1);
+  const label=first.toLocaleDateString([], {month:"long", year:"numeric"});
+  const dows=["S","M","T","W","T","F","S"].map(d=>`<span class="cal-dow">${d}</span>`).join("");
+  let cells="";
+  for(let i=0;i<first.getDay();i++) cells+='<span class="cal-day empty"></span>';
+  const dim=new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+  for(let d=1; d<=dim; d++){
+    const day=new Date(first.getFullYear(), first.getMonth(), d);
+    if(day>t){ cells+=`<span class="cal-day future">${d}</span>`; }
+    else { const st=dayStatus(day); const td=dkey(day)===dkey(t)?" today":""; cells+=`<button class="cal-day ${st}${td}" onclick="dayDetail('${dkey(day)}')">${d}</button>`; }
+  }
+  return {label, html: dows+cells};
+}
+function dayDetail(ds){
+  const day=parseD(ds);
+  let rows=[];
+  for(const m of S.meds){
+    for(const d of dosesOn(m, day)){
+      const lg=logFor(d.key);
+      const st = lg? lg.action : (d.due>now()? "upcoming" : "missed");
+      const lateMin = lg && lg.action==="taken"? Math.round((new Date(lg.at)-d.due)/60000) : null;
+      rows.push({name:m.name, due:fmtT(d.due), st, at: lg? fmtT(new Date(lg.at)) : null, late: lateMin!=null && lateMin>=60? lateMin: null, reason: lg? lg.reason: null});
+    }
+  }
+  for(const l of S.logs){
+    if(dkey(new Date(l.at))!==ds) continue;
+    const m=S.meds.find(x=>x.id===l.medId);
+    if(m && m.schedule.type==="prn") rows.push({name:l.medName+" (as needed)", due:null, st:l.action, at:fmtT(new Date(l.at)), late:null, reason:l.reason});
+  }
+  const chips={taken:'<span class="chip chip-green">Taken</span>',skipped:'<span class="chip chip-muted">Skipped</span>',missed:'<span class="chip chip-red">Missed</span>',upcoming:'<span class="chip chip-muted">Upcoming</span>'};
+  openModal(`
+    <div class="grab"></div>
+    <h2>${fmtD(day)}</h2>
+    ${rows.length? rows.map(r=>`<div class="log-row"><div style="flex:1"><b style="font-size:14px">${esc(r.name)}</b><div class="small muted">${r.due?"due "+r.due:""}${r.at?" • logged "+r.at:""}${r.late?" • "+r.late+" min late":""}${r.reason?" • "+esc(r.reason):""}</div></div>${chips[r.st]||""}</div>`).join("") : '<p class="muted small">Nothing scheduled or logged this day.</p>'}
+    <button class="btn btn-ghost" style="margin-top:14px" onclick="closeModal()">Close</button>
+  `);
+}
+/* ============ ACHIEVEMENTS ============ */
+const TROPHIES=[
+  {id:"first",  ic:"🌱", name:"First dose",   test:s=>s.taken>=1},
+  {id:"week",   ic:"🔥", name:"7-day streak", test:s=>s.streak>=7},
+  {id:"perfect",ic:"💎", name:"Perfect week", test:s=>s.perfectWeek},
+  {id:"month",  ic:"🏆", name:"30-day streak",test:s=>s.streak>=30},
+  {id:"century",ic:"⭐", name:"100 doses",    test:s=>s.taken>=100},
+];
+function adherenceStats(daysBack=30){
+  const today=startOfDay(now());
+  let scheduled=0, taken=0, streak=0, perfectWeek=true, streakAlive=true, sawWeekDose=false;
+  const takenTotal = S.logs.filter(l=>l.action==="taken").length;
+  for(let i=0;i<daysBack;i++){
+    const day=addDays(today,-i);
+    let dayS=0, dayT=0;
+    for(const m of S.meds){ if(histMed!=="all" && m.id!==histMed) continue;
+      if(m.schedule.type==="interval"||m.schedule.type==="prn") continue;
+      for(const d of dosesOn(m,day)){ if(d.due>now()) continue; dayS++; const lg=logFor(d.key); if(lg&&lg.action==="taken") dayT++; }
+    }
+    scheduled+=dayS; taken+=dayT;
+    if(i<7 && dayS>0){ sawWeekDose=true; if(dayT<dayS) perfectWeek=false; }
+    // streak: consecutive days (most recent first) where every past-due scheduled dose was taken.
+    // Days with nothing scheduled don't break the streak, but don't extend it either.
+    if(streakAlive && dayS>0){
+      if(dayT===dayS) streak++;
+      else streakAlive=false;
+    }
+  }
+  if(!sawWeekDose) perfectWeek=false;
+  return { scheduled, taken, pct: scheduled? Math.round(taken/scheduled*100):null, streak, perfectWeek, takenTotal };
+}
+
+/* ============ RENDER ============ */
+let page="home";
+function go(p){ page=p; render(); window.scrollTo(0,0); }
+function render(){
+  try{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.p===page));
+    const ttBadge=document.getElementById("ttBadge"); if(ttBadge) ttBadge.style.display = S.settings.offset? "inline-block":"none";
+    renderAccount();
+    const m=document.getElementById("main");
+    if(!m) throw new Error("Main app container is missing.");
+    if(!S.onboarded){ renderOnboarding(); return; }
+    const ob=document.getElementById("obWrap"); if(ob) ob.remove();
+    if(page==="home") m.innerHTML=viewHome();
+    else if(page==="manage") m.innerHTML=viewManage();
+    else if(page==="history") m.innerHTML=viewHistory();
+    else m.innerHTML=viewSettings();
+  }catch(error){
+    console.error("TapPill render error", error);
+    const m=document.getElementById("main");
+    if(m) m.innerHTML=`<div class="empty" style="margin-top:28px"><div class="ei">⚠️</div><h2>TapPill could not finish loading</h2><p class="muted">Refresh the page to try again. Your medication data remains stored on this device.</p><button class="btn btn-teal" style="margin-top:14px" onclick="location.reload()">Refresh TapPill</button></div>`;
+  }
+}
+
+function viewHome(){
+  const doses=todayDoses(), t=now(), stats=adherenceStats();
+  const upcoming=doses.filter(d=>statusOf(d)==="upcoming");
+  const dueNow=doses.filter(d=>["due","overdue","snoozed"].includes(statusOf(d)));
+  const done=doses.filter(d=>["taken","skipped"].includes(statusOf(d)));
+  const accountBanner = "";
+  return `
+    ${accountBanner}
+    <p class="muted small" style="text-align:center">${fmtD(t)} • ${fmtT(t)}</p>
+    <div class="hero-wrap">
+      <button class="hero-btn" onclick="openQuickLog()">I took<br>my pill</button>
+      <div class="hero-sub">${stats.streak>0? "🔥 "+stats.streak+"-day streak":"Tap to log a dose"}</div>
+      ${dueNow.length||upcoming.length? `<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="openRunningLate()">⏰ Running late? Shift today's doses</button>`:""}
+    </div>
+    ${dueNow.length? `<h3 style="font-size:15px;margin:6px 0 10px">Needs your attention</h3>`+dueNow.map(doseCard).join(""):""}
+    ${upcoming.length? `<h3 style="font-size:15px;margin:18px 0 10px">Upcoming today</h3>`+upcoming.map(doseCard).join(""):""}
+    ${prnMeds().length? `<h3 style="font-size:15px;margin:18px 0 10px">As-needed</h3>`+prnMeds().map(prnCard).join(""):""}
+    ${done.length? `<h3 style="font-size:15px;margin:18px 0 10px">Done today</h3>`+done.map(doseCard).join(""):""}
+    ${!S.meds.length? `<div class="empty"><div class="e-ic">💊</div><b>No medications yet</b><p class="small" style="margin:6px 0 14px">Add your first medication to start getting reminders that refuse to be forgotten.</p><button class="btn btn-teal" style="max-width:240px" onclick="openMedForm()">+ Add medication</button></div>`:""}
+    ${S.meds.length? `<div class="card" style="margin-top:20px"><b style="font-family:var(--font-display);font-size:14px">Achievements</b><div class="trophies">${TROPHIES.map(tr=>`<div class="trophy ${tr.test(stats)?"unlocked":"locked"}">${tr.ic}<span>${tr.name}</span></div>`).join("")}</div>${stats.pct!=null?`<p class="small muted" style="margin-top:11px">30-day adherence: <b style="color:var(--text)">${stats.pct}%</b> (${stats.taken}/${stats.scheduled} scheduled doses)</p>`:""}</div>`:""}
+    ${disclaimer()}
+  `;
+}
+function doseCard(d){
+  const st=statusOf(d);
+  const chips={upcoming:'<span class="chip chip-muted">Upcoming</span>',due:'<span class="chip chip-teal">Due now</span>',overdue:'<span class="chip chip-red">Overdue</span>',snoozed:'<span class="chip chip-amber">Snoozed</span>',taken:'<span class="chip chip-green">Taken</span>',skipped:'<span class="chip chip-muted">Skipped</span>'};
+  const snUntil = st==="snoozed"? " → "+fmtT(new Date(S.snoozes[d.key])) : "";
+  const actions = ["due","overdue","snoozed","upcoming"].includes(st) ? `
+    <div class="act">
+      <button class="icon-btn" title="Mark taken" onclick='event.stopPropagation();actTaken("${d.key}")' style="color:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg></button>
+      <button class="icon-btn" title="Edit" onclick='event.stopPropagation();openMedForm("${d.med.id}")'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+    </div>`:"";
+  return `<div class="card dose ${st==="overdue"?"overdue":""}">
+    <div class="ic">💊</div>
+    <div class="info"><div class="name">${esc(d.med.name)}</div><div class="meta">${esc(d.med.dosage)} ${esc(d.med.unit)} • ${fmtT(d.due)}${snUntil}</div></div>
+    ${chips[st]||""}${actions}
+  </div>`;
+}
+function prnCard(m){
+  const lock=prnLockedUntil(m);
+  return `<div class="card dose">
+    <div class="ic">✚</div>
+    <div class="info"><div class="name">${esc(m.name)}</div><div class="meta">${esc(m.dosage)} ${esc(m.unit)} • as needed${m.schedule.minGapHours?` • min ${m.schedule.minGapHours}h gap`:""}</div></div>
+    ${lock? `<span class="chip chip-amber">Locked until ${fmtT(lock)}</span>` : `<button class="btn btn-teal btn-sm" onclick='takePrn("${m.id}")'>Log dose</button>`}
+  </div>`;
+}
+function takePrn(id){ const m=S.meds.find(x=>x.id===id); if(!m) return; const lock=prnLockedUntil(m); if(lock){ toast("🔒 Safety gap: next dose from "+fmtT(lock)); return; } markTaken({med:m, key:null, due:null}); }
+
+function shiftRemaining(mins){
+  const t = now(); let n=0;
+  for(const d of todayDoses()){
+    const st = statusOf(d);
+    if(!["upcoming","due","overdue","snoozed"].includes(st)) continue;
+    const base = Math.max(d.due.getTime(), t.getTime());
+    S.snoozes[d.key] = new Date(base + mins*60000).toISOString();
+    delete S.fired[d.key]; n++;
+  }
+  save(); schedulePushSync(); closeModal(); stopAlarm(); render();
+  toast(n? "⏰ "+n+" dose"+(n>1?"s":"")+" shifted by "+(mins>=60? (mins/60)+"h" : mins+"m") : "Nothing left to shift today");
+}
+function openRunningLate(){
+  openModal(`
+    <div class="grab"></div>
+    <h2>Running late?</h2>
+    <p class="muted small" style="margin-bottom:14px">Shift every remaining dose today in one tap. Reminders still return as normal at the new times.</p>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="shiftRemaining(30)">+30 min</button>
+      <button class="btn btn-ghost" onclick="shiftRemaining(60)">+1 hour</button>
+      <button class="btn btn-ghost" onclick="shiftRemaining(120)">+2 hours</button>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>
+  `);
+}
+function openSiteMenu(){
+  openModal(`
+    <div class="grab"></div>
+    <h2>TapPill</h2>
+    <p class="muted small" style="margin-bottom:14px">The pages that explain what you get, and why it is free.</p>
+    <a class="btn btn-teal" href="/" style="text-decoration:none;margin-bottom:9px">🏠 Home</a>
+    <a class="btn btn-ghost" href="/#free-features" style="text-decoration:none;margin-bottom:9px">⭐ All Free Features</a>
+    <a class="btn btn-ghost" href="/#features" style="text-decoration:none;margin-bottom:9px">✨ Features</a>
+    <a class="btn btn-ghost" href="/#how" style="text-decoration:none;margin-bottom:9px">🧭 How it works</a>
+    <a class="btn btn-ghost" href="/#faq" style="text-decoration:none;margin-bottom:9px">❓ FAQ</a>
+    <a class="btn btn-ghost" href="contact.html" style="text-decoration:none;margin-bottom:9px">✉️ Contact us</a>
+    <button class="btn btn-ghost" style="margin-top:4px" onclick="closeModal()">Close</button>
+  `);
+}
+function openQuickLog(){
+  const doses=todayDoses().filter(d=>!["taken","skipped"].includes(statusOf(d)));
+  const prn=prnMeds();
+  if(!doses.length && !prn.length){ if(!S.meds.length) openMedForm(); else toast("All of today's doses are already logged ✓"); return; }
+  openModal(`
+    <div class="grab"></div>
+    <h2>Log a dose</h2>
+    <p class="muted small" style="margin-bottom:12px">One tap marks it taken.</p>
+    ${doses.map(d=>`<button class="btn btn-ghost" style="margin-bottom:8px;justify-content:space-between" onclick='actTaken("${d.key}");closeModal()'><span>${esc(d.med.name)} <span class="muted small">${fmtT(d.due)}</span></span><span style="color:var(--teal)">✓</span></button>`).join("")}
+    ${prn.map(m=>{const lock=prnLockedUntil(m);return `<button class="btn btn-ghost" style="margin-bottom:8px;justify-content:space-between;${lock?"opacity:.5":""}" ${lock?"disabled":""} onclick='takePrn("${m.id}");closeModal()'><span>${esc(m.name)} <span class="muted small">as needed</span></span><span>${lock?"🔒 "+fmtT(lock):"✓"}</span></button>`;}).join("")}
+  `);
+}
+
+/* ============ MANAGE ============ */
+function viewManage(){
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="font-size:20px">Medications</h2>
+      <button class="btn btn-teal btn-sm" onclick="openMedForm()">+ Add</button>
+    </div>
+    ${S.meds.length? S.meds.map(medCard).join("") : `<div class="empty"><div class="e-ic">🗂️</div><b>Nothing here yet</b><p class="small" style="margin-top:6px">Add a medication and TapPill takes over the remembering.</p></div>`}
+    ${disclaimer()}
+  `;
+}
+function medCard(m){
+  const sch = m.schedule.type==="daily"? "Daily at "+m.schedule.times.join(", ")
+    : m.schedule.type==="days"? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].filter((_,i)=>m.schedule.days.includes(i)).join(" ")+" at "+m.schedule.times.join(", ")
+    : m.schedule.type==="interval"? "Every "+m.schedule.intervalDays+" days (from last dose) at "+m.schedule.times.join(", ")
+    : m.schedule.type==="cycle"? m.schedule.daysOn+" days on, "+m.schedule.daysOff+" off, at "+m.schedule.times.join(", ")
+    : "As needed"+(m.schedule.minGapHours?` (min ${m.schedule.minGapHours}h gap)`:"");
+  const expChip = (()=>{ if(!m.expiryDate) return "";
+    const dLeft = daysBetween(startOfDay(now()), parseD(m.expiryDate));
+    if(dLeft < 0) return '<span class="chip chip-red" style="margin-left:6px">Expired</span>';
+    if(dLeft <= 14) return '<span class="chip chip-amber" style="margin-left:6px">Expires in '+dLeft+'d</span>';
+    return ""; })();
+  const pers = {gentle:"🔔 Gentle", persistent:"🔁 Persistent", alarm:"🚨 Full alarm"}[m.persistence||"persistent"];
+  const stockPct = m.stock!=null && m.stockMax? Math.min(100, m.stock/m.stockMax*100) : null;
+  return `<div class="card med-card" onclick='openMedForm("${m.id}")' style="cursor:pointer">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div><div style="font-family:var(--font-display);font-weight:700;font-size:16px">${esc(m.name)}${expChip}</div>
+      <div class="small muted">${esc(m.dosage)} ${esc(m.unit)} • ${sch}</div>
+      <div class="small muted" style="margin-top:3px">${pers}${m.schedule.type!=="prn"?" reminders":""}</div></div>
+      <button class="icon-btn" onclick='event.stopPropagation();deleteMed("${m.id}")' title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6"/></svg></button>
+    </div>
+    ${m.stock!=null? `<div class="stockbar"><i class="${m.lowStock!=null&&m.stock<=m.lowStock?"low":""}" style="width:${stockPct!=null?stockPct:100}%"></i></div><div class="small muted" style="margin-top:5px">${m.stock} left${m.lowStock!=null?` • warn at ${m.lowStock}`:""}</div>`:""}
+  </div>`;
+}
+function deleteMed(id){
+  const m=S.meds.find(x=>x.id===id); if(!m) return;
+  openModal(`<div class="grab"></div><h2>Delete ${esc(m.name)}?</h2><p class="muted small">Its history stays in your log. This can't be undone.</p>
+  <button class="btn btn-red" style="margin-top:16px" onclick='S.meds=S.meds.filter(x=>x.id!=="${id}");save();schedulePushSync();closeModal();render();toast("Deleted")'>Delete medication</button>
+  <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>`);
+}
+
+/* Med form (add + one-tap edit, same sheet) */
+let formTimes=["08:00"], formType="daily", formDays=[1,2,3,4,5], formPersist="persistent", formVoice="sound", formClip=null, formPre=false, recRec=null;
+function openMedForm(id){
+  const m = id? S.meds.find(x=>x.id===id) : null;
+  formTimes = m? [...(m.schedule.times||["08:00"])] : ["08:00"];
+  formType = m? m.schedule.type : "daily";
+  formDays = m? [...(m.schedule.days||[1,2,3,4,5])] : [1,2,3,4,5];
+  formPersist = m? (m.persistence||"persistent") : "persistent";
+  formVoice = m? (m.voiceMode||"sound") : "sound";
+  formClip = m? (m.voiceClip||null) : null;
+  formPre = m? !!m.preAlert : false;
+  const today = dkey(now());
+  openModal(`
+    <div class="grab"></div>
+    <h2>${m?"Edit":"Add"} medication</h2>
+    <label>Name</label><input id="fName" placeholder="e.g. Levothyroxine" value="${m?esc(m.name):""}">
+    <div class="row">
+      <div><label>Dosage</label><input id="fDose" inputmode="decimal" placeholder="50" value="${m?esc(m.dosage):""}"></div>
+      <div><label>Unit</label><select id="fUnit">${["mg","mcg","g","ml","tablet(s)","capsule(s)","drop(s)","puff(s)","unit(s)"].map(u=>`<option ${m&&m.unit===u?"selected":""}>${u}</option>`).join("")}</select></div>
+    </div>
+    <label>Schedule</label>
+    <div class="seg" id="segType">
+      ${[["daily","Daily"],["days","Days of week"],["interval","Every X days"],["cycle","Cycle"],["prn","As needed"]].map(([v,l])=>`<button class="${formType===v?"on":""}" onclick="setFormType('${v}')">${l}</button>`).join("")}
+    </div>
+    <div id="schedExtra"></div>
+    <label>Reminder persistence</label>
+    <div class="seg" id="segPersist">
+      ${[["gentle","🔔 Gentle"],["persistent","🔁 Persistent"],["alarm","🚨 Full alarm"]].map(([v,l])=>`<button class="${formPersist===v?"on":""}" onclick="setFormPersist('${v}')">${l}</button>`).join("")}
+    </div>
+    <p class="small muted" style="margin-top:6px" id="persistHint"></p>
+    <label>Reminder voice</label>
+    <div class="seg" id="segVoice">
+      ${[["sound","🔔 Sound only"],["spoken","🗣️ Spoken"],["recorded","🎙️ My recording"]].map(([v,l])=>`<button class="${formVoice===v?"on":""}" onclick="setFormVoice('${v}')">${l}</button>`).join("")}
+    </div>
+    <div id="voiceExtra"></div>
+    <label>5-minute heads-up</label>
+    <button class="switch ${formPre?"on":""}" id="preSwitch" onclick="formPre=!formPre;this.classList.toggle('on',formPre)"><i></i></button>
+    <span class="small muted" style="margin-left:10px;vertical-align:middle">A gentle ping shortly before each dose</span>
+    <label>Expiry date (optional)</label>
+    <input type="date" id="fExpiry" value="${m&&m.expiryDate?m.expiryDate:""}">
+    <div class="row">
+      <div><label>Start date</label><input type="date" id="fStart" min="${m?"":today}" value="${m?m.startDate:today}"></div>
+      <div><label>End date (optional)</label><input type="date" id="fEnd" value="${m&&m.endDate?m.endDate:""}"></div>
+    </div>
+    <div class="row">
+      <div><label>Current stock (optional)</label><input id="fStock" inputmode="numeric" placeholder="30" value="${m&&m.stock!=null?m.stock:""}"></div>
+      <div><label>Warn when below</label><input id="fLow" inputmode="numeric" placeholder="5" value="${m&&m.lowStock!=null?m.lowStock:""}"></div>
+    </div>
+    <button class="btn btn-teal" style="margin-top:20px" onclick='saveMed(${m?`"${m.id}"`:"null"})'>${m?"Save changes":"Add medication"}</button>
+    <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>
+  `);
+  renderSchedExtra(m); persistHint(); renderVoiceExtra();
+}
+function setFormType(v){ formType=v; document.querySelectorAll("#segType button").forEach((b,i)=>b.classList.toggle("on",["daily","days","interval","cycle","prn"][i]===v)); renderSchedExtra(); }
+function setFormPersist(v){ formPersist=v; document.querySelectorAll("#segPersist button").forEach((b,i)=>b.classList.toggle("on",["gentle","persistent","alarm"][i]===v)); persistHint(); }
+function persistHint(){ const h={gentle:"One ping per dose. Good for vitamins.",persistent:"Re-alarms every 3 minutes until you act. Good for most prescriptions.",alarm:"Full-screen alarm with repeating sound until you act. For doses you cannot miss."}; const el=document.getElementById("persistHint"); if(el) el.textContent=h[formPersist]; }
+function renderSchedExtra(m){
+  const el=document.getElementById("schedExtra"); if(!el) return;
+  let html="";
+  if(formType==="days") html+=`<label>Which days</label><div class="daypick">${["S","M","T","W","T","F","S"].map((d,i)=>`<button class="${formDays.includes(i)?"on":""}" onclick="toggleDay(${i})">${d}</button>`).join("")}</div>`;
+  if(formType==="interval") html+=`<label>Every how many days? (counted from your last taken dose)</label><input id="fInterval" inputmode="numeric" value="${m&&m.schedule.intervalDays?m.schedule.intervalDays:2}">`;
+  if(formType==="cycle") html+=`<div class="row"><div><label>Days on</label><input id="fOn" inputmode="numeric" value="${m&&m.schedule.daysOn?m.schedule.daysOn:21}"></div><div><label>Days off</label><input id="fOff" inputmode="numeric" value="${m&&m.schedule.daysOff!=null?m.schedule.daysOff:7}"></div></div><p class="small muted" style="margin-top:6px">e.g. 21 on, 7 off. The cycle starts on the start date.</p>`;
+  if(formType==="prn") html+=`<label>Minimum gap between doses (hours, safety lock)</label><input id="fGap" inputmode="numeric" placeholder="4" value="${m&&m.schedule.minGapHours?m.schedule.minGapHours:""}">`;
+  if(formType!=="prn"){
+    html+=`<label>Time(s)</label><div id="timesWrap">${formTimes.map((t,i)=>`<div class="timerow"><input type="time" value="${t}" onchange="formTimes[${i}]=this.value">${formTimes.length>1?`<button class="icon-btn" onclick="formTimes.splice(${i},1);renderSchedExtra()">✕</button>`:""}</div>`).join("")}</div>
+    <button class="btn btn-ghost btn-sm" onclick="formTimes.push('12:00');renderSchedExtra()">+ Add another time</button>`;
+  }
+  el.innerHTML=html;
+}
+function toggleDay(i){ formDays.includes(i)? formDays=formDays.filter(x=>x!==i) : formDays.push(i); renderSchedExtra(); }
+function setFormVoice(v){ formVoice=v; document.querySelectorAll("#segVoice button").forEach((b,i)=>b.classList.toggle("on",["sound","spoken","recorded"][i]===v)); renderVoiceExtra(); }
+function renderVoiceExtra(){
+  const el=document.getElementById("voiceExtra"); if(!el) return;
+  if(formVoice==="spoken"){
+    el.innerHTML=`<p class="small muted" style="margin-top:6px">Your device reads the medication name and dose aloud. Browser sound must be enabled once after opening TapPill.</p><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="previewSpoken()">🔊 Enable & preview spoken voice</button>`; return;
+  }
+  if(formVoice!=="recorded"){ el.innerHTML=""; return; }
+  el.innerHTML=`<p class="small muted" style="margin:6px 0 8px">Record up to 10 seconds in your own voice (or a loved one's). Stored only on this device.</p>
+  <div class="row">
+    <button class="btn btn-ghost btn-sm" id="recBtn" style="width:100%" onclick="toggleRec()">${formClip?"🎙️ Re-record":"🎙️ Record"}</button>
+    <button class="btn btn-ghost btn-sm" style="width:100%" ${formClip?"":"disabled style='width:100%;opacity:.4'"} onclick="previewRecorded()">▶ Play</button>
+    <button class="btn btn-ghost btn-sm" style="width:100%" ${formClip?"":"disabled style='width:100%;opacity:.4'"} onclick="formClip=null;renderVoiceExtra()">✕ Delete</button>
+  </div>
+  <p class="small muted" id="recStatus" style="margin-top:6px">${formClip?"Recording saved ✓. Use Play to confirm it works.":""}</p>`;
+}
+async function previewSpoken(){
+  const n=document.getElementById("fName")?.value.trim()||"your medication";
+  const d=document.getElementById("fDose")?.value.trim()||""; const u=document.getElementById("fUnit")?.value||"dose";
+  const ready=await ensureAudioReady(true); if(!ready){ toast(audioLastError||"Sound is blocked"); return; }
+  const ok=await speakText("Time for your "+n+(d?", "+d+" "+u:"")+".",true);
+  toast(ok?"Spoken voice works ✓":"Voice could not start. Check device volume and browser sound permissions.");
+}
+async function previewRecorded(){
+  if(!formClip) return;
+  const ready=await ensureAudioReady(true); if(!ready){ toast(audioLastError||"Sound is blocked"); return; }
+  const ok=await playRecordedClip(formClip,true);
+  toast(ok?"Recorded voice is playing ✓":"Recorded voice could not play");
+}
+async function toggleRec(){
+  const st=document.getElementById("recStatus"), btn=document.getElementById("recBtn");
+  if(recRec && recRec.state==="recording"){ recRec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[]; recRec = new MediaRecorder(stream);
+    recRec.ondataavailable = e=>chunks.push(e.data);
+    recRec.onstop = ()=>{
+      stream.getTracks().forEach(tr=>tr.stop());
+      const blob = new Blob(chunks,{type: recRec.mimeType||"audio/webm"});
+      if(blob.size > 400000){ toast("Recording too long, keep it under 10 seconds"); renderVoiceExtra(); return; }
+      const r = new FileReader();
+      r.onload = ()=>{ formClip = r.result; renderVoiceExtra(); };
+      r.readAsDataURL(blob);
+    };
+    recRec.start();
+    btn.textContent="⏹ Stop"; st.textContent="Recording… tap Stop when done";
+    setTimeout(()=>{ if(recRec && recRec.state==="recording") recRec.stop(); }, 10000);
+  }catch(e){ toast("Microphone permission needed to record"); }
+}
+function saveMed(id){
+  const name=document.getElementById("fName").value.trim();
+  const dosage=document.getElementById("fDose").value.trim()||"1";
+  const unit=document.getElementById("fUnit").value;
+  const start=document.getElementById("fStart").value;
+  const end=document.getElementById("fEnd").value||null;
+  if(!name){ toast("Give the medication a name"); return; }
+  if(!start){ toast("Pick a start date"); return; }
+  if(!id && start < dkey(now())){ toast("Start date can't be in the past"); return; }
+  if(end && end<start){ toast("End date is before the start date"); return; }
+  if(formType==="days" && !formDays.length){ toast("Pick at least one day"); return; }
+  const schedule={ type:formType, times:[...new Set(formTimes)].sort(), days:[...formDays].sort(),
+    intervalDays: formType==="interval"? Math.max(1,parseInt(document.getElementById("fInterval").value)||2):null,
+    daysOn: formType==="cycle"? Math.max(1,parseInt(document.getElementById("fOn").value)||21):null,
+    daysOff: formType==="cycle"? Math.max(0,parseInt(document.getElementById("fOff").value)||7):null,
+    minGapHours: formType==="prn"? (parseFloat(document.getElementById("fGap").value)||null):null };
+  const stockV=document.getElementById("fStock").value, lowV=document.getElementById("fLow").value;
+  const med={ id: id||crypto.randomUUID(), name, dosage, unit, schedule, startDate:start, endDate:end,
+    stock: stockV!==""? Math.max(0,parseInt(stockV)||0):null,
+    stockMax: stockV!==""? Math.max(0,parseInt(stockV)||0):null,
+    lowStock: lowV!==""? Math.max(0,parseInt(lowV)||0):null,
+    persistence: formPersist,
+    voiceMode: formVoice, voiceClip: formVoice==="recorded"? formClip : null,
+    preAlert: formPre, expiryDate: document.getElementById("fExpiry").value||null };
+  if(id){ const i=S.meds.findIndex(x=>x.id===id); if(med.stock!=null && S.meds[i].stockMax) med.stockMax=Math.max(S.meds[i].stockMax, med.stock); S.meds[i]=med; }
+  else S.meds.push(med);
+  save(); schedulePushSync(); closeModal(); render(); toast(id?"Saved ✓":"Added, reminders are armed ✓");
+}
+
+/* ============ HISTORY ============ */
+function viewHistory(){
+  const logs=[...S.logs].filter(l=>histMed==="all"||l.medId===histMed).sort((a,b)=>new Date(b.at)-new Date(a.at));
+  const groups={};
+  for(const l of logs){ const k=dkey(new Date(l.at)); (groups[k]=groups[k]||[]).push(l); }
+  const stats=adherenceStats(histRange);
+  const bd=rangeBreakdown(histRange);
+  const cal=monthGrid(calOffset);
+  return `
+    <h2 style="font-size:20px;margin-bottom:2px">History</h2>
+    ${S.meds.length>1? `<select onchange="setHistMed(this.value)" style="margin:8px 0 2px">
+      <option value="all" ${histMed==="all"?"selected":""}>All medications</option>
+      ${S.meds.map(m=>`<option value="${m.id}" ${histMed===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}
+    </select>`:""}
+    <div class="range-chips">${[30,60,90].map(n=>`<button class="${histRange===n?"on":""}" onclick="setRange(${n})">${n} days</button>`).join("")}</div>
+    ${bd.tot? `
+    <div class="stat-pills">
+      <div class="stat-pill sp-g"><b>${bd.g}</b><span>on-time days • ${bd.pg}%</span></div>
+      <div class="stat-pill sp-a"><b>${bd.a}</b><span>late days • ${bd.pa}%</span></div>
+      <div class="stat-pill sp-r"><b>${bd.r}</b><span>missed days • ${bd.pr}%</span></div>
+    </div>
+    <div class="dist-bar"><i style="width:${bd.pg}%;background:var(--green)"></i><i style="width:${bd.pa}%;background:var(--amber)"></i><i style="width:${bd.pr}%;background:var(--red)"></i></div>`
+    : `<p class="small muted" style="margin-bottom:12px">Your adherence dashboard appears here once scheduled doses start logging.</p>`}
+    ${stats.pct!=null?`<p class="small muted" style="margin-bottom:12px">Last ${histRange} days${histMed!=="all"? " ("+esc((S.meds.find(m=>m.id===histMed)||{}).name||"")+")":""}: <b style="color:var(--text)">${stats.pct}%</b> of scheduled doses taken.</p>`:""}
+    <div class="card" style="margin-bottom:14px">
+      <div class="cal-head">
+        <button class="icon-btn" onclick="calNav(1)" ${calOffset>=11?'disabled style="opacity:.35"':''}>‹</button>
+        <b>${cal.label}</b>
+        <button class="icon-btn" onclick="calNav(-1)" ${calOffset<=0?'disabled style="opacity:.35"':''}>›</button>
+      </div>
+      <div class="cal-grid">${cal.html}</div>
+      <p class="small muted" style="margin-top:10px">Green: all doses on time · Amber: taken 60+ min late · Red: missed or skipped. Colours grade the whole day; a skipped or missed dose keeps a day red. Tap any day to see each medicine. As-needed medication never marks a day red.</p>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn btn-ghost btn-sm" style="width:100%" onclick="exportCSV()">⬇ CSV export</button>
+      <button class="btn btn-teal btn-sm" style="width:100%" onclick="doctorReport()">🩺 Doctor report</button>
+    </div>
+    ${logs.length? Object.entries(groups).map(([day,ls])=>`
+      <div class="day-h">${fmtD(parseD(day))}</div>
+      <div class="card" style="padding:4px 16px">${ls.map(l=>`
+        <div class="log-row">
+          <div style="font-size:18px">${l.action==="taken"?"✅":"⏭️"}</div>
+          <div style="flex:1"><b style="font-size:14px">${esc(l.medName)}</b><div class="small muted">${esc(l.dosage)}${l.reason?" • "+esc(l.reason):""}</div></div>
+          <div class="small muted">${fmtT(new Date(l.at))}</div>
+        </div>`).join("")}</div>`).join("")
+    : `<div class="empty"><div class="e-ic">📅</div><b>No history yet</b><p class="small" style="margin-top:6px">Every dose you log lands here, grouped by day.</p></div>`}
+    ${disclaimer()}
+  `;
+}
+function exportCSV(){
+  const rows=[["Date","Time","Medication","Dosage","Action","Reason","Scheduled for"]];
+  for(const l of [...S.logs].sort((a,b)=>new Date(a.at)-new Date(b.at))){
+    const d=new Date(l.at);
+    rows.push([dkey(d),fmtT(d),l.medName,l.dosage,l.action,l.reason||"",l.due?fmtT(new Date(l.due)):"as needed"]);
+  }
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="tappill-log-"+dkey(now())+".csv"; a.click();
+  toast("CSV downloaded");
+}
+function doctorReport(){
+  const stats=adherenceStats(histRange); const t=now();
+  const perMed=S.meds.map(m=>{
+    const taken=S.logs.filter(l=>l.medId===m.id&&l.action==="taken").length;
+    const skipped=S.logs.filter(l=>l.medId===m.id&&l.action==="skipped").length;
+    const adh = medAdherence(m, histRange);
+    return `<tr><td>${esc(m.name)}</td><td>${esc(m.dosage)} ${esc(m.unit)}</td><td>${m.schedule.type==="prn"?"As needed":m.schedule.type}</td><td>${taken}</td><td>${skipped}</td><td>${adh===null?"n/a (as needed / interval)":adh}</td></tr>`;
+  }).join("");
+  const logRows=[...S.logs].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,200).map(l=>{
+    const d=new Date(l.at);
+    return `<tr><td>${dkey(d)} ${fmtT(d)}</td><td>${esc(l.medName)}</td><td>${esc(l.dosage)}</td><td>${l.action}</td><td>${esc(l.reason||"")}</td></tr>`;
+  }).join("");
+  const bd = rangeBreakdown(histRange);
+  let calPages = "";
+  for(let o=2; o>=0; o--){
+    const first = new Date(t.getFullYear(), t.getMonth()-o, 1);
+    const label = first.toLocaleDateString([], {month:"long", year:"numeric"});
+    const dim = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+    let cells = ""; for(let i=0;i<first.getDay();i++) cells += "<td></td>";
+    for(let d=1; d<=dim; d++){
+      const day = new Date(first.getFullYear(), first.getMonth(), d);
+      let bg = "#fff", fg = "#999";
+      if(day <= startOfDay(now())){
+        const st = dayStatus(day);
+        bg = st==="green"?"#c9f5e2": st==="amber"?"#ffe9c6": st==="red"?"#ffd6dc":"#f0f0f0";
+        fg = "#333";
+      }
+      cells += `<td style="background:${bg};color:${fg};text-align:center;width:26px;height:22px">${d}</td>`;
+      if(day.getDay()===6 && d<dim) cells += "</tr><tr>";
+    }
+    calPages += `<p style="margin:12px 0 4px"><b>${label}</b></p><table style="border-collapse:collapse;font-size:11px"><tr>${cells}</tr></table>`;
+  }
+  const w=window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html><head><title>TapPill Compliance Report</title><style>
+    body{font-family:Georgia,serif;color:#151936;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.5}
+    h1{font-size:22px;border-bottom:3px solid #00d2c5;padding-bottom:8px}
+    table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+    th,td{border:1px solid #cfd4e4;padding:7px 9px;text-align:left}
+    th{background:#f0f2f8}
+    .foot{margin-top:34px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:10px}
+    @media print{button{display:none}}
+  </style></head><body>
+    <h1>TapPill, Medication Compliance Report</h1>
+    <p><b>Patient:</b> ${esc(S.user?S.user.name:"________________________")} &nbsp;&nbsp; <b>Generated:</b> ${fmtD(t)} ${fmtT(t)}</p>
+    <p><b>${histRange}-day adherence:</b> ${stats.pct!=null? stats.pct+"% ("+stats.taken+" of "+stats.scheduled+" scheduled doses taken)":"No scheduled doses in period"}</p>
+    <p><b>Day-by-day (last ${histRange} days):</b> ${bd.tot? bd.pg+"% fully compliant days, "+bd.pa+"% late (60+ min), "+bd.pr+"% with missed doses ("+bd.tot+" scheduled days)" : "No scheduled days in period"}</p>
+    <h3>Adherence calendar (last 3 months)</h3>
+    <p style="font-size:11px;color:#666">Green: all doses on time · Amber: taken 60+ minutes late · Red: missed or skipped · Grey: nothing scheduled</p>
+    ${calPages}
+    <h3>Current medications</h3>
+    <table><tr><th>Medication</th><th>Dosage</th><th>Schedule</th><th>Taken (all time)</th><th>Skipped</th><th>Adherence (last ${histRange}d)</th></tr>${perMed||"<tr><td colspan=6>None</td></tr>"}</table>
+    <h3>Dose log (most recent 200)</h3>
+    <table><tr><th>Logged at</th><th>Medication</th><th>Dosage</th><th>Action</th><th>Reason</th></tr>${logRows||"<tr><td colspan=5>No entries</td></tr>"}</table>
+    <div class="foot"><b>Medical disclaimer:</b> This report is self-recorded by the patient using TapPill (tappill.com), a personal medication tracking tool. It is not medical advice, has not been clinically verified, and should be interpreted by a qualified healthcare professional alongside other clinical information. TapPill stores data only on the patient's own device.</div>
+    <button onclick="window.print()" style="margin-top:20px;padding:10px 18px;font-size:14px;cursor:pointer">Print / Save as PDF</button>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ============ SETTINGS ============ */
+function viewSettings(){
+  const s=S.settings;
+  return `
+    <h2 style="font-size:20px;margin-bottom:14px">Settings</h2>
+    <div class="card" style="margin-bottom:14px">
+      <b style="font-family:var(--font-display);font-size:14px">Account</b>
+      ${S.user? `<div class="set-row"><div><b>${esc(S.user.name)}</b><div class="small muted">${esc(S.user.email)} • free access</div></div><button class="btn btn-ghost btn-sm" onclick="S.user=null;save();render();toast('Signed out');setTimeout(tick,300)">Sign out</button></div>`
+      : `<div class="set-row"><div class="small muted" style="flex:1">A free account (email only, never payment details) keeps every feature unlocked and prepares for device sync.</div><button class="btn btn-teal btn-sm" onclick="openAuth()">Create / access account</button></div>`}
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <b style="font-family:var(--font-display);font-size:14px">Reminders</b>
+      <div class="set-row"><div><b style="font-size:14px">Sound</b><div class="small muted">Alarm ping, spoken reminders and recordings</div></div><button class="switch ${s.sound?"on":""}" onclick="S.settings.sound=!S.settings.sound;save();render()"><i></i></button></div>
+      <div class="set-row"><div><b style="font-size:14px">Sound & voice test</b><div class="small muted">Required once after opening if the browser blocks automatic audio</div></div><button class="btn btn-teal btn-sm" onclick="testSoundAndVoice()">Enable & test</button></div>
+      ${audioLastError?`<p class="small" style="margin-top:7px;color:var(--red)">${esc(audioLastError)}</p>`:""}
+      <div class="set-row"><div><b style="font-size:14px">Quiet hours</b><div class="small muted">No sounds or in-app pop-ups while you sleep</div></div><button class="switch ${s.quietOn?"on":""}" onclick="S.settings.quietOn=!S.settings.quietOn;save();render()"><i></i></button></div>
+      ${s.quietOn? `<div class="row" style="margin-top:8px"><div><label style="margin-top:0">From</label><input type="time" value="${s.quietStart}" onchange="S.settings.quietStart=this.value;save()"></div><div><label style="margin-top:0">Until</label><input type="time" value="${s.quietEnd}" onchange="S.settings.quietEnd=this.value;save()"></div></div>`:""}
+      <div class="set-row"><div><b style="font-size:14px">Notification permission</b><div class="small muted">${pushSupported()?Notification.permission:"Not supported"}</div></div><button class="btn btn-ghost btn-sm" onclick="${pushSupported()&&Notification.permission==='denied'?'openNotificationHelp()':'enableReliableReminders()'}">${pushSupported()&&Notification.permission==='granted'?"Check / enable":pushSupported()&&Notification.permission==='denied'?"Fix":"Allow"}</button></div>
+      <div class="set-row"><div><b style="font-size:14px">Closed-app notifications</b><div class="small muted">System alerts while TapPill is closed, online and permitted by the device</div></div><button class="btn ${pushState().enabled?"btn-ghost":"btn-teal"} btn-sm" onclick="${pushState().enabled?"repairReliableReminders()":"enableReliableReminders()"}">${pushState().enabled?"Repair / renew":"Enable"}</button></div>
+      <div class="set-row"><div><b style="font-size:14px">Status</b><div class="small muted">${pushStatusLabel()}${pushState().lastSync?" • synced "+new Date(pushState().lastSync).toLocaleString():""}</div></div>${pushState().enabled?'<button class="btn btn-ghost btn-sm" onclick="refreshPushStatus()">Refresh</button>':""}</div>
+      ${pushDiagnosticsHtml()}
+      ${pushState().enabled?`<div class="row" style="margin-top:12px"><button class="btn btn-teal btn-sm" style="width:100%" onclick="testReliableReminderNow()">Test now</button><button class="btn btn-ghost btn-sm" style="width:100%" onclick="testLockScreenReminder()">Lock-screen test</button></div><button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px" onclick="disableReliableReminders()">Turn off closed-app reminders</button>`:""}
+      ${pushState().lastError?`<p class="small" style="margin-top:8px;color:var(--red)">${esc(pushState().lastError)}</p>`:""}
+      <p class="small muted" style="margin-top:10px">Permission allows TapPill to use system notifications, including the Lock Screen where the operating system permits it. On iPhone/iPad, install TapPill to the Home Screen first. On Windows, allow Chrome background apps. Custom spoken or recorded voice cannot play from a fully closed web app; it starts after TapPill opens and browser sound is enabled.</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <b style="font-family:var(--font-display);font-size:14px">Why TapPill</b>
+      <p class="small muted" style="margin:6px 0 4px">Need a reminder of what you get? One tap back to the tour.</p>
+      <div class="set-row"><div><b style="font-size:14px">Everything included, free</b><div class="small muted">The full feature tour</div></div><a class="btn btn-ghost btn-sm" href="/#features" style="text-decoration:none">Features</a></div>
+      <div class="set-row"><div><b style="font-size:14px">What others charge for</b><div class="small muted">Every paid-elsewhere feature, free here</div></div><a class="btn btn-ghost btn-sm" href="/#free-features" style="text-decoration:none">All Free Features</a></div>
+      <div class="set-row"><div><b style="font-size:14px">Working in under a minute</b><div class="small muted">The three-step guide</div></div><a class="btn btn-ghost btn-sm" href="/#how" style="text-decoration:none">How it works</a></div>
+      <div class="set-row"><div><b style="font-size:14px">Questions answered</b><div class="small muted">Voice, privacy, offline and more</div></div><a class="btn btn-ghost btn-sm" href="/#faq" style="text-decoration:none">FAQ</a></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <b style="font-family:var(--font-display);font-size:14px">Your data</b>
+      <p class="small muted" style="margin:6px 0 10px">Medication names, doses, recordings and history live in this browser. Reliable Reminders upload only an anonymous push endpoint and reminder timestamps.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn btn-teal btn-sm" style="width:100%" onclick="downloadBackup()">⬇ Download backup</button>
+        <button class="btn btn-ghost btn-sm" style="width:100%" onclick="restoreBackup()">⬆ Restore backup</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" style="width:100%" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-red btn-sm" style="width:100%" onclick="eraseAll()">Erase everything</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">Moving to a new phone? Download a backup here, then Restore it on the new device. Everything comes back: medications, history, streaks and settings.</p>
+    </div>
+    <p class="small muted" style="text-align:center;margin-top:8px"><a href="/" style="color:var(--muted)">Home</a> • <a href="privacy-policy.html" style="color:var(--muted)">Privacy</a> • <a href="terms.html" style="color:var(--muted)">Terms</a> • TapPill v7.2</p>
+    ${disclaimer()}
+  `;
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify({tappill_backup:1, exported: now().toISOString(), data: S})], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "tappill-backup-"+dkey(now())+".json"; a.click();
+  toast("Backup downloaded. Keep it somewhere safe.");
+}
+function restoreBackup(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = () => {
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const parsed = JSON.parse(r.result);
+        const d = parsed.tappill_backup? parsed.data : parsed;
+        if(!d || !Array.isArray(d.meds) || !Array.isArray(d.logs)) throw new Error("bad");
+        openModal(`<div class="grab"></div><h2>Restore this backup?</h2>
+          <p class="muted small">${d.meds.length} medication(s), ${d.logs.length} log entries${parsed.exported? ", exported "+parsed.exported.slice(0,10):""}. This replaces everything currently on this device.</p>
+          <button class="btn btn-teal" style="margin-top:16px" id="doRestore">Restore backup</button>
+          <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>`);
+        document.getElementById("doRestore").addEventListener("click", ()=>{
+          S = Object.assign(defaults(), d); save(); location.reload();
+        });
+      }catch(e){ toast("That file is not a TapPill backup"); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function eraseAll(){
+  openModal(`<div class="grab"></div><h2>Erase everything?</h2><p class="muted small">All medications, history and settings on this device will be permanently deleted.</p>
+  <button class="btn btn-red" style="margin-top:16px" onclick="localStorage.removeItem(LS_KEY);location.reload()">Erase all data</button>
+  <button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Cancel</button>`);
+}
+function toggleTheme(){
+  S.settings.theme = S.settings.theme==="dark"?"light":"dark"; save(); applyTheme();
+}
+function applyTheme(){
+  document.documentElement.dataset.theme=S.settings.theme;
+  document.getElementById("metaTheme").content = S.settings.theme==="dark"?"#141031":"#f9fafb";
+}
+
+/* ============ ACCOUNT (free account after 3 sessions) ============ */
+const FREE_SESSIONS = 3;
+function gateNeeded(){ return !S.user && S.usage > FREE_SESSIONS; }
+async function gateToken(t){
+  try{
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t + "|tp-gate-2026"));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,12);
+  }catch(e){ return "nojs-crypto"; }
+}
+let gatePoll=null;
+function gateShell(inner){
+  let el=document.getElementById("gateWall");
+  if(!el){
+    el=document.createElement("div"); el.id="gateWall";
+    el.style.cssText="position:fixed;inset:0;z-index:55;background:var(--bg);max-width:512px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;overflow-y:auto";
+    document.body.appendChild(el);
+  }
+  el.innerHTML=inner; return el;
+}
+function showGate(fromSignIn){
+  if(document.getElementById("gateWall")&&!fromSignIn) return;
+  const t = Math.floor(Date.now()/1000);
+  gateShell(`
+    <div style="text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">💊</div>
+      <h1 style="font-size:24px;margin-bottom:8px">${fromSignIn?"Access your TapPill account":"You've used your "+FREE_SESSIONS+" free sessions"}</h1>
+      <p class="muted" style="margin-bottom:14px">${fromSignIn?"Enter the email you signed up with to unlock every feature on this device.":"Create your free account to keep every feature unlocked: unlimited medications, persistent alarms, refill tracking and doctor reports."}</p>
+      <p style="background:rgba(61,220,151,.12);color:var(--green);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px"><b>100% FREE right now. No payment, no card details needed. Signing up costs nothing.</b></p>
+      <input id="gwEmail" type="email" placeholder="you@example.com" autocomplete="email" style="margin-bottom:10px">
+      <input id="gwWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-6000px" aria-hidden="true">
+      <button class="btn btn-teal" id="gwBtn">${fromSignIn?"Access this device":"Create free account"}</button>
+      <p class="small muted" id="gwErr" role="alert" style="display:none;margin-top:8px;color:var(--red)"></p>
+      <p class="small muted" style="margin-top:14px">We'll email you a one-click confirmation link (this keeps our list human, and there is nothing to remember: no password). By continuing you agree to receive occasional health-habit tips and offers by email (unsubscribe anytime) and to the <a href="privacy-policy.html" style="color:var(--teal)">privacy policy</a>. Your medication data itself never leaves this device.</p>
+      <p class="small muted" style="margin-top:8px">Due-dose alarms keep working on this screen: TapPill never silences a reminder.</p>
+      ${fromSignIn?'<p class="small muted" style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="closeGate()">Cancel</button></p>':''}
+    </div>`);
+  try{ fetch("subscribe.php?event=shown").catch(()=>{}); }catch(e){}
+  document.getElementById("gwBtn").addEventListener("click", async ()=>{
+    const email = document.getElementById("gwEmail").value.trim();
+    const err = document.getElementById("gwErr");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ err.textContent="Enter a valid email address."; err.style.display="block"; return; }
+    err.style.display="none";
+    const btn=document.getElementById("gwBtn"); btn.disabled=true; btn.textContent="Sending…";
+    const payload = { email, website: document.getElementById("gwWebsite").value, t, tok: await gateToken(t), source: "/app.html" };
+    try{
+      const r = await fetch("subscribe.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const d = await r.json();
+      if(d.ok && d.unlock){ finishGate(email); }
+      else if(d.ok && d.sent){ awaitVerify(email); }
+      else{ err.textContent = d.msg || "Please try a different email."; err.style.display="block"; btn.disabled=false; btn.textContent="Create free account"; }
+    }catch(e){ err.textContent="Network problem. Please try again."; err.style.display="block"; btn.disabled=false; btn.textContent="Create free account"; }
+  });
+}
+function awaitVerify(email){
+  try{ localStorage.setItem("tp_pending_verify", email); }catch(e){}
+  gateShell(`
+    <div style="text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">📩</div>
+      <h1 style="font-size:24px;margin-bottom:8px">Check your inbox</h1>
+      <p class="muted" style="margin-bottom:14px">We've sent a confirmation link to <b>${esc(email)}</b>. Click it and every feature unlocks instantly, here on this device.</p>
+      <p class="small muted">No email after a minute? Check spam, or <button class="btn btn-ghost btn-sm" onclick="showGate(true)">use a different email</button></p>
+      <p class="small muted" style="margin-top:14px">Waiting for you to click the link…</p>
+      <p class="small muted" style="margin-top:8px">Due-dose alarms keep working on this screen: TapPill never silences a reminder.</p>
+    </div>`);
+  if(gatePoll) clearInterval(gatePoll);
+  gatePoll=setInterval(async ()=>{
+    try{ const r=await fetch("subscribe.php?status="+encodeURIComponent(email)); const d=await r.json();
+      if(d&&d.verified){ clearInterval(gatePoll); finishGate(email); } }catch(e){}
+  },4000);
+}
+function finishGate(email){
+  S.user = { name: email.split("@")[0], email }; save();
+  try{ localStorage.removeItem("tp_pending_verify"); }catch(e){}
+  if(gatePoll) clearInterval(gatePoll);
+  const el=document.getElementById("gateWall"); if(el) el.remove();
+  render(); toast("✓ Unlocked, free. Welcome!");
+}
+function closeGate(){
+  if(gatePoll) clearInterval(gatePoll);
+  const el=document.getElementById("gateWall"); if(el&&!gateNeeded()) el.remove();
+  render();
+}
+function openAuth(){ showGate(); }
+
+/* ===== Account control: Access account (signed out) / avatar + Sign out (signed in) ===== */
+function renderAccount(){
+  const slot=document.getElementById("tpAccount"); if(!slot) return;
+  if(!S.user){
+    slot.innerHTML='<button class="btn btn-ghost btn-sm" id="tpSignIn">Access account</button>';
+    slot.querySelector("#tpSignIn").onclick=()=>showGate(true);
+    return;
+  }
+  const initial=(S.user.email||"?").charAt(0).toUpperCase();
+  slot.innerHTML=`<button id="tpAv" aria-haspopup="menu" aria-expanded="false" aria-label="Account"
+    style="width:34px;height:34px;border-radius:50%;border:2px solid var(--card);background:linear-gradient(150deg,var(--teal),#0b7d76);color:#fff;font-weight:800;font-size:15px;cursor:pointer">${initial}</button>
+    <div id="tpMenu" role="menu" hidden style="position:absolute;right:12px;top:56px;min-width:212px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -18px rgba(20,16,49,.4);padding:12px;z-index:60;text-align:left">
+      <div style="font-size:13px;font-weight:800;word-break:break-all">${esc(S.user.email)}</div>
+      <div style="font-size:12px;color:var(--green);font-weight:700;margin-top:3px">Every feature unlocked, free.</div>
+      <div style="height:1px;background:var(--line);margin:10px 0"></div>
+      <button class="btn btn-ghost btn-sm" id="tpOut" role="menuitem" style="width:100%">Sign out</button>
+    </div>`;
+  const av=slot.querySelector("#tpAv"), menu=slot.querySelector("#tpMenu");
+  av.onclick=(e)=>{ e.stopPropagation(); const open=menu.hidden; menu.hidden=!open; av.setAttribute("aria-expanded",open?"true":"false"); };
+  document.addEventListener("click",()=>{ if(menu) menu.hidden=true; },{once:true});
+  slot.querySelector("#tpOut").onclick=()=>{
+    S.user=null; save();
+    try{ localStorage.removeItem("tp_pending_verify"); }catch(e){}
+    render(); toast("Signed out. Access account anytime with your email.");
+    setTimeout(tick,300);
+  };
+}
+/* Verified in the other tab? unlock this one on return */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible"||S.user) return;
+  let pend=""; try{ pend=localStorage.getItem("tp_pending_verify")||""; }catch(e){}
+  const vemail=(()=>{ try{ return localStorage.getItem("tp_verified_email")||""; }catch(e){ return ""; } })();
+  if(vemail){ try{ localStorage.removeItem("tp_verified_email"); }catch(e){} finishGate(vemail); return; }
+  if(!pend) return;
+  fetch("subscribe.php?status="+encodeURIComponent(pend)).then(r=>r.json()).then(d=>{ if(d&&d.verified) finishGate(pend); }).catch(()=>{});
+});
+
+/* ============ ONBOARDING ============ */
+let obStep=0;
+function renderOnboarding(){
+  let el=document.getElementById("obWrap");
+  if(!el){ el=document.createElement("div"); el.id="obWrap"; document.body.appendChild(el); }
+  const steps=[
+    `<div class="body">
+      <div class="ob-icon">💊</div>
+      <h1>The reminder that refuses to be forgotten.</h1>
+      <p class="muted" style="margin-bottom:26px"><b style="color:var(--green)">Currently 100% free. No payment, no card details needed.</b> Unlimited medications.</p>
+      <div class="feature-li"><div class="fi">🔁</div><div><b>Alarms that come back, and speak</b><div class="small muted">Gentle, persistent, or full-alarm per medication, read aloud or in a voice you record. Ignored doses return until you act.</div></div></div>
+      <div class="feature-li"><div class="fi">🗓️</div><div><b>Real-life schedules</b><div class="small muted">Daily, specific days, cycles like 21 on 7 off, every-X-days from your last dose, and safe as-needed dosing.</div></div></div>
+      <div class="feature-li"><div class="fi">🩺</div><div><b>Doctor-ready reports</b><div class="small muted">Print or export your adherence history for appointments.</div></div></div>
+    </div>`,
+    `<div class="body">
+      <div class="ob-icon">🔒</div>
+      <h1>Your health data stays yours.</h1>
+      <p class="muted" style="margin-bottom:26px">TapPill runs entirely on your device.</p>
+      <div class="feature-li"><div class="fi">📱</div><div><b>Stored only on this device</b><div class="small muted">Medication names, doses, recordings and history stay in your browser. Reliable Reminders upload only anonymous reminder timing and a push endpoint.</div></div></div>
+      <div class="feature-li"><div class="fi">📶</div><div><b>Works offline</b><div class="small muted">Install it to your home screen and it keeps working without a connection.</div></div></div>
+      <div class="feature-li"><div class="fi">🆓</div><div><b>No subscription required</b><div class="small muted">Every current TapPill feature is available without a paid subscription.</div></div></div>
+      <p class="small muted" style="margin-top:14px">Tip: enable Reliable Reminders in Settings for generic system notifications while TapPill is closed and online. The detailed alarm begins when you open TapPill.</p>
+    </div>`,
+    `<div class="body" style="justify-content:flex-start;padding-top:8px">
+      <h1 style="font-size:22px">Before you start</h1>
+      <p class="muted small" style="margin-bottom:12px">Please scroll to the end to continue.</p>
+      <div class="terms-box" id="termsBox" onscroll="obScroll(this)">
+        <p><b>TapPill is not medical advice.</b> TapPill is a personal reminder and record-keeping tool. It does not diagnose, treat, or make recommendations about any medication or condition. Always follow the instructions of your doctor, pharmacist, and the medication's official labelling.</p>
+        <p style="margin-top:10px"><b>Reminders are an aid, not a guarantee.</b> Reminders depend on your device being on, this app being installed or open, and browser settings outside our control. Do not rely on TapPill as your only safeguard for critical medication.</p>
+        <p style="margin-top:10px"><b>Your data, your device.</b> All data is stored locally in your browser. Clearing browser data or uninstalling will erase it. Use the CSV export to keep backups.</p>
+        <p style="margin-top:10px"><b>As-needed safety lock.</b> The minimum-gap feature is a convenience based on the gap you enter. It cannot verify safe dosing. Confirm dosing intervals with a professional.</p>
+        <p style="margin-top:10px"><b>Emergencies.</b> If you believe you have taken an incorrect dose or are experiencing a medical emergency, contact emergency services or a poison control centre immediately.</p>
+        <p style="margin-top:10px">By continuing you confirm you have read and accept these terms and the <a href="privacy-policy.html" target="_blank" style="color:var(--teal)">Privacy Policy</a>.</p>
+        <p style="margin-top:10px" class="small">,  End of terms, </p>
+      </div>
+    </div>`
+  ];
+  el.innerHTML=`<div class="ob">
+    <div class="dots">${[0,1,2].map(i=>`<span class="${i<=obStep?"on":""}"></span>`).join("")}</div>
+    ${steps[obStep]}
+    ${obStep<2? `<button class="btn btn-teal" onclick="obStep++;renderOnboarding()">Continue</button>`
+    : `<button class="btn btn-teal" id="obAgree" disabled style="opacity:.45" onclick="finishOb()">I've read it, I agree</button>`}
+    ${obStep>0?`<button class="btn btn-ghost" style="margin-top:9px" onclick="obStep--;renderOnboarding()">Back</button>`:""}
+  </div>`;
+}
+function obScroll(box){ if(box.scrollTop+box.clientHeight >= box.scrollHeight-16){ const b=document.getElementById("obAgree"); b.disabled=false; b.style.opacity="1"; } }
+function finishOb(){
+  S.onboarded=true; save(); const el=document.getElementById("obWrap"); if(el) el.remove(); render();
+  setTimeout(showReminderSetupPrompt,180);
+}
+function showReminderSetupPrompt(){
+  openModal(`<div class="grab"></div><h2>Make reminders audible and visible</h2><p class="muted small">Browsers require your permission before TapPill can play reliable audio or show system notifications when closed.</p><button class="btn btn-teal" style="margin-top:14px" onclick="activateAlarmAudio(true)">1. Enable & test sound/voice</button><button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal();enableReliableReminders()">2. Allow closed-app notifications</button><button class="btn btn-ghost" style="margin-top:9px" onclick="closeModal()">Do this later</button><p class="small muted" style="margin-top:12px">Lock-screen display is controlled by your phone or computer notification settings. TapPill cannot bypass Silent, Focus or Do Not Disturb.</p>`);
+}
+
+/* ============ HELPERS ============ */
+function openModal(html, id){
+  closeModal();
+  const ov=document.createElement("div"); ov.className="overlay"; if(id) ov.id=id;
+  ov.innerHTML=`<div class="sheet">${html}</div>`;
+  ov.addEventListener("click",e=>{ if(e.target===ov && id!=="remOv") ov.remove(); });
+  document.getElementById("modals").appendChild(ov);
+}
+function closeModal(){ document.querySelectorAll(".overlay").forEach(o=>o.remove()); }
+let toastT=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+const disclaimer = () => `<div class="disclaimer">TapPill is a reminder tool, not medical advice. Always follow your doctor's and pharmacist's instructions.<br><a href="/" style="color:var(--teal)">Home</a> · <a href="/#features" style="color:var(--teal)">Features</a> · <a href="/#free-features" style="color:var(--teal)">All Free Features</a> · <a href="/#how" style="color:var(--teal)">How it works</a> · <a href="/#faq">FAQ</a> · <a href="contact.html">Contact</a> · <a href="privacy-policy.html">Privacy</a> · <a href="terms.html">Terms</a></div>`;
+
+/* ============ BROWSER AUDIO UNLOCK ============ */
+function checkAudioUnlock(){
+  if(!S.settings.sound||!S.onboarded) return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) return;
+    audioCtx=audioCtx||new Ctx();
+    if(audioCtx.state!=="running") showAudioChip("🔊 Tap to enable alarm sound & voice");
+  }catch(e){}
+}
+document.addEventListener("pointerdown",()=>{ if(S.settings.sound&&!audioSessionReady) ensureAudioReady(false); },true);
+
+/* ============ BOOT ============ */
+if(S.settings.offset){ S.settings.offset=0; save(); }
+applyTheme();
+S.usage++; save();
+render();
+if(S.onboarded && gateNeeded()) showGate();
+setTimeout(checkAudioUnlock, 1200);
+setTimeout(tick, 1500);
+if("serviceWorker" in navigator){ swReady().then(async()=>{ if(pushState().enabled){ await autoRepairPushSubscription(); await syncPushReminders(true); await refreshPushStatus(false); if(page==="settings") render(); } }).catch(e=>{ pushState().lastError=e.message||"Service worker could not start"; save(); }); }
+if(new URLSearchParams(location.search).has("from")){ setTimeout(()=>{ tick(); toast("Checking your due medications…"); },400); }
+if("serviceWorker" in navigator){ navigator.serviceWorker.addEventListener("message",e=>{ if(e.data?.type==="TAPPILL_PUSH_SUBSCRIPTION_CHANGED") autoRepairPushSubscription(); }); }
+window.addEventListener("online",async()=>{ if(pushState().enabled){ await autoRepairPushSubscription(); await syncPushReminders(true); await refreshPushStatus(false); } });
 </script>
 </body>
 </html>

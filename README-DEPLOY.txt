@@ -1,12 +1,14 @@
-TAPPILL v7 — START HERE
-=======================
+TAPPILL v7.2 — START HERE
+========================
 
-1. Read DEPLOY-START-HERE.md.
-2. Preserve domains/tappill.com/tappill_private/ on Hostinger.
-3. Deploy all repository files to public_html, including .htaccess and icons/.
-4. Set a PHP cron job for cron-send-reminders.php at the shortest available interval.
-5. Enable and test Reliable Reminders inside TapPill Settings.
-6. Visit /indexnow.php and submit the sitemap URLs.
-7. Submit /sitemap.xml in Google Search Console and Bing Webmaster Tools.
+1. Preserve domains/tappill.com/tappill_private/ on Hostinger.
+2. Replace the GitHub repository with all files inside this package.
+3. Deploy to public_html and hard-refresh the app.
+4. Confirm Settings displays TapPill v7.2.
+5. Create a PHP cron job for cron-send-reminders.php at the shortest available interval.
+6. In Settings, run Sound & voice test.
+7. Press Repair / renew, then Test now for closed-app notifications.
+8. Confirm the scheduler heartbeat is running, then run Lock-screen test.
+9. Submit sitemap URLs through /indexnow.php and webmaster tools.
 
-The repository contains no admin password or private VAPID key. VAPID keys are generated automatically outside public_html.
+There is no Google AdSense code, advertisement placeholder or ads.txt file in this release.

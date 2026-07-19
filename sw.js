@@ -1,4 +1,4 @@
-const CACHE = "tappill-v7-1";
+const CACHE = "tappill-v7-2";
 const SHELL = [
   "/", "/index.html", "/app.html", "/manifest.json", "/favicon.ico",
   "/favicon-48x48.png", "/apple-touch-icon.png", "/icons/icon-192.png",
@@ -7,12 +7,17 @@ const SHELL = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -39,19 +44,26 @@ self.addEventListener("fetch", event => {
 });
 
 self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) {}
+
   const options = {
-    body: "A scheduled medication reminder is due. Tap to open TapPill.",
+    body: payload.body || "A scheduled medication reminder is due. Tap to open TapPill.",
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",
-    tag: "tappill-due-reminder",
+    tag: payload.tag || "tappill-due-reminder",
     renotify: true,
     requireInteraction: true,
     silent: false,
+    vibrate: [300, 120, 300, 120, 500],
     timestamp: Date.now(),
-    data: {url: "/app.html?from=push"},
+    data: {url: payload.url || "/app.html?from=push"},
     actions: [{action: "open", title: "Open TapPill"}]
   };
-  event.waitUntil(self.registration.showNotification("TapPill reminder", options));
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title || "TapPill medication reminder", options)
+  );
 });
 
 self.addEventListener("notificationclick", event => {
@@ -65,4 +77,12 @@ self.addEventListener("notificationclick", event => {
     }
     return self.clients.openWindow(target);
   })());
+});
+
+self.addEventListener("pushsubscriptionchange", event => {
+  event.waitUntil(
+    self.clients.matchAll({type: "window", includeUncontrolled: true}).then(clients => {
+      clients.forEach(client => client.postMessage({type: "TAPPILL_PUSH_SUBSCRIPTION_CHANGED"}));
+    })
+  );
 });
