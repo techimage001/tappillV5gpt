@@ -683,17 +683,24 @@ function adherenceStats(daysBack=30){
 let page="home";
 function go(p){ page=p; render(); window.scrollTo(0,0); }
 function render(){
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.p===page));
-  document.getElementById("ttBadge").style.display = S.settings.offset? "inline-block":"none";
-  renderAccount();
-  const m=document.getElementById("main");
-  if(!S.onboarded){ renderOnboarding(); return; }
-  const ob=document.getElementById("obWrap"); if(ob) ob.remove();
-  if(page==="home") m.innerHTML=viewHome();
-  else if(page==="manage") m.innerHTML=viewManage();
-  else if(page==="history") m.innerHTML=viewHistory();
-  else m.innerHTML=viewSettings();
-  pushAds();
+  try{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.p===page));
+    const ttBadge=document.getElementById("ttBadge"); if(ttBadge) ttBadge.style.display = S.settings.offset? "inline-block":"none";
+    renderAccount();
+    const m=document.getElementById("main");
+    if(!m) throw new Error("Main app container is missing.");
+    if(!S.onboarded){ renderOnboarding(); return; }
+    const ob=document.getElementById("obWrap"); if(ob) ob.remove();
+    if(page==="home") m.innerHTML=viewHome();
+    else if(page==="manage") m.innerHTML=viewManage();
+    else if(page==="history") m.innerHTML=viewHistory();
+    else m.innerHTML=viewSettings();
+    pushAds();
+  }catch(error){
+    console.error("TapPill render error", error);
+    const m=document.getElementById("main");
+    if(m) m.innerHTML=`<div class="empty" style="margin-top:28px"><div class="ei">⚠️</div><h2>TapPill could not finish loading</h2><p class="muted">Refresh the page to try again. Your medication data remains stored on this device.</p><button class="btn btn-teal" style="margin-top:14px" onclick="location.reload()">Refresh TapPill</button></div>`;
+  }
 }
 function pushAds(){ document.querySelectorAll("ins.adsbygoogle:not([data-loaded])").forEach(el=>{ el.setAttribute("data-loaded","1"); try{ (adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} }); }
 const adBlock = () => `<div class="ad-wrap"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4138594802747479" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
@@ -1141,7 +1148,7 @@ function viewSettings(){
       </div>
       <p class="small muted" style="margin-top:8px">Moving to a new phone? Download a backup here, then Restore it on the new device. Everything comes back: medications, history, streaks and settings.</p>
     </div>
-    <p class="small muted" style="text-align:center;margin-top:8px"><a href="/" style="color:var(--muted)">Home</a> • <a href="privacy-policy.html" style="color:var(--muted)">Privacy</a> • <a href="terms.html" style="color:var(--muted)">Terms</a> • TapPill v7.0</p>
+    <p class="small muted" style="text-align:center;margin-top:8px"><a href="/" style="color:var(--muted)">Home</a> • <a href="privacy-policy.html" style="color:var(--muted)">Privacy</a> • <a href="terms.html" style="color:var(--muted)">Terms</a> • TapPill v7.1</p>
     ${disclaimer()}
   `;
 }

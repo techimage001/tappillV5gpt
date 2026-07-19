@@ -7,7 +7,7 @@ The deployment root must map directly to `public_html`, so `index.html`, `app.ht
 After each deployment:
 
 1. Open the homepage in a private browser window.
-2. Confirm `app.html` shows TapPill v7.0 in Settings.
+2. Confirm `app.html` shows TapPill v7.1 in Settings.
 3. Confirm `sw.js` is the v7 cache version.
 4. Test one account-verification email.
 5. Run the Reliable Reminders test.

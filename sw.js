@@ -1,4 +1,4 @@
-const CACHE = "tappill-v7-0";
+const CACHE = "tappill-v7-1";
 const SHELL = [
   "/", "/index.html", "/app.html", "/manifest.json", "/favicon.ico",
   "/favicon-48x48.png", "/apple-touch-icon.png", "/icons/icon-192.png",
