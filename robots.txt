@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /config.php
+Disallow: /leads.php
+Disallow: /subscribe.php
+Disallow: /verify.php
+Disallow: /push-api.php
+Disallow: /cron-send-reminders.php
+Disallow: /indexnow.php
+Disallow: /_private/
+Disallow: /SECRETS-TEMPLATE.php
+Disallow: /README.md
+Disallow: /DEPLOY-START-HERE.md
+Disallow: /SEARCH-ENGINE-SETUP.md
+Disallow: /RELIABLE-REMINDERS-SETUP.md
+
+Sitemap: https://tappill.com/sitemap.xml
