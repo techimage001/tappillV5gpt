@@ -1,0 +1,152 @@
+<div class="stage">
+
+  <div class="invite" id="invite" hidden>
+    <p><strong>Everything here is free.</strong> Sign up with an email whenever you like and the practice room stays unlocked on this device. Nothing is charged and no card details are ever requested.</p>
+    <div class="invite-actions">
+      <button class="btn btn-primary btn-sm" id="inviteGo">Unlock it now</button>
+      <button class="pill" id="inviteLater">Not just now</button>
+    </div>
+  </div>
+
+
+  <div class="stage-head">
+    <div>
+      <h1 id="pieceTitle">Twinkle, Twinkle, Little Star</h1>
+      <div class="stage-meta" id="pieceMeta"></div>
+    </div>
+    <div class="picker">
+      <span class="badge" id="midiBadge">Checking for MIDI…</span>
+      <span class="badge" id="micBadge">Microphone off</span>
+      <select id="pieceSel" aria-label="Choose a piece"></select>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="instrument">
+        <div class="staff-wrap">
+          <canvas id="staff" role="img" aria-label="Grand staff showing the current two bars of music"></canvas>
+        </div>
+        <div class="roll-wrap">
+          <canvas id="roll" role="img" aria-label="Falling note guide above the keyboard"></canvas>
+          <div class="judge" id="judge" aria-hidden="true"></div>
+          <div class="wait-badge" id="waitBadge">waiting for you</div>
+          <div class="take-badge" id="takeBadge">your take</div>
+          <div class="pulse" id="pulse" aria-hidden="true"></div>
+        </div>
+        <div class="keybed in-app">
+          <div class="keys" id="keys" role="group" aria-label="Piano keyboard. Play using your computer keys, a MIDI keyboard, or by clicking the keys."></div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="btn btn-primary btn-sm" id="playBtn">Play</button>
+        <button class="btn btn-ghost btn-sm" id="restartBtn">Restart</button>
+        <div class="tempo">
+          <label for="bpm">Tempo</label>
+          <input type="range" id="bpm" min="30" max="160" value="88">
+          <output id="bpmOut">88</output>
+        </div>
+        <div class="tempo transpose">
+          <label>Key</label>
+          <button class="step" id="transDown" aria-label="Transpose down one semitone">&minus;</button>
+          <output id="transOut">concert</output>
+          <button class="step" id="transUp" aria-label="Transpose up one semitone">+</button>
+          <span class="trans-key" id="transKey"></span>
+        </div>
+        <div class="spacer"></div>
+        <div class="pill-row">
+          <span class="label">Hands</span>
+          <button class="pill active" data-hand="both" aria-pressed="true">Both</button>
+          <button class="pill" data-hand="l" aria-pressed="false">Left</button>
+          <button class="pill" data-hand="r" aria-pressed="false">Right</button>
+        </div>
+      </div>
+
+      <div class="pcard" style="margin-top:20px">
+        <h2>Practice tools</h2>
+        <div class="pill-row">
+          <button class="pill" id="waitMode" aria-pressed="true">Wait mode</button>
+          <button class="pill" id="readMode" aria-pressed="false">Read mode</button>
+          <button class="pill" id="countMode" aria-pressed="true">Count in</button>
+          <button class="pill" id="metroMode" aria-pressed="false">Metronome</button>
+          <button class="pill" id="fingerMode" aria-pressed="true">Fingering</button>
+          <button class="pill" id="nameMode" aria-pressed="true">Note names</button>
+          <button class="pill" id="accompMode" aria-pressed="true">Play other hand</button>
+          <button class="pill" id="pedalMode" aria-pressed="false">Sustain pedal</button>
+          <button class="pill" id="micMode" aria-pressed="false">Use microphone</button>
+        </div>
+        <p class="score-note" style="margin-top:14px">
+          Hold <kbd>Shift</kbd> for the pedal, or use a real one: the app reads sustain from your MIDI keyboard.
+          The microphone option is for acoustic pianos and follows one note at a time, so it is less accurate than MIDI.
+        </p>
+      </div>
+
+      <div class="pcard" style="margin-top:16px">
+        <h2>Your last run</h2>
+        <div class="pill-row">
+          <button class="pill" id="takeBtn">Hear your take</button>
+          <button class="pill" id="takeRefBtn">Take against the reference</button>
+          <button class="pill" id="printBtn">Sheet music</button>
+          <button class="pill" id="shareScoreBtn">Share the sheet music</button>
+          <button class="pill" id="shareLinkBtn">Share the link</button>
+        </div>
+        <p class="score-note" style="margin-top:14px">
+          Hearing your own timing back is the fastest way to fix it. Your playing is replayed from your device only; nothing is uploaded.
+          Sharing an image and sharing a link are separate buttons on purpose: when a picture is attached, some messaging apps drop the text, so the link would never arrive.
+        </p>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="pcard trouble-card">
+        <h2>Your trouble spots</h2>
+        <div id="trouble"></div>
+      </div>
+
+      <div class="pcard">
+        <h2>This session</h2>
+        <div class="scores">
+          <div class="score-row acc"><span class="score-val" id="accVal">·</span><span class="score-lab">Right notes</span></div>
+          <div class="score-row tim"><span class="score-val" id="timVal">·</span><span class="score-lab">In time</span></div>
+        </div>
+      </div>
+
+      <div class="pcard" id="readCard">
+        <h2>Literacy score</h2>
+        <div class="score-row lit"><span class="score-val" id="litVal">·</span><span class="score-lab">Read from the staff</span></div>
+        <p class="score-note" id="litCount">Turn on Read mode to build this</p>
+        <p class="score-note">This only counts notes you played with the falling guide switched off. It is the number that tells you whether you are reading music or memorising bar positions.</p>
+      </div>
+
+      <div class="pcard">
+        <h2>Kept on this device</h2>
+        <div class="score-row streak"><span class="score-val" id="streakVal">0</span><span class="score-lab" id="streakLab">days in a row</span></div>
+        <p class="score-note" id="bestLine">No saved run for this piece yet.</p>
+        <button class="pill" id="resetProgress" style="margin-top:10px;padding:4px 10px;font-size:.75rem">Clear saved progress</button>
+      </div>
+
+      <div class="pcard">
+        <h2>Loop a section <span style="float:right;font-family:var(--mono);color:var(--brass)" id="loopOut">off</span></h2>
+        <div class="bars" id="bars"></div>
+        <p class="score-note" style="margin-top:12px">Tap a bar to loop it. Tap a later bar to extend the loop.
+          <button class="pill" id="clearLoop" style="padding:4px 10px;font-size:.75rem;margin-top:8px">Clear loop</button>
+        </p>
+      </div>
+
+      <div class="pcard">
+        <h2>Teacher's note</h2>
+        <p class="tip" id="pieceTip"></p>
+      </div>
+
+      <div class="pcard">
+        <h2>No keyboard nearby?</h2>
+        <p class="keyhelp">
+          Play with your computer keys: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> for the white notes,
+          <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> for the black ones.<br>
+          <kbd>Z</kbd> / <kbd>X</kbd> shift an octave · <kbd>Space</kbd> play or pause · <kbd>R</kbd> read mode · <kbd>Shift</kbd> sustain.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
